@@ -40,45 +40,33 @@ a grilling round.
 
 ---
 
-## 1. Understand — grill until shared understanding
+## 1. Understand — grill with docs until shared understanding
 
-Interview the user relentlessly until you reach a shared understanding. Map this
-as a **design tree**: every decision branches into the decisions that hang off
-it. The tree grows from whatever the user brought.
+Invoke `mattpocock-skills:grilling`, then `mattpocock-skills:domain-modeling`,
+with the Skill tool. Together they are Matt Pocock's `/grill-with-docs`, which is
+user-invoke only, so the workflow calls its two parts. If either skill is
+missing, stop and tell the user to install `mattpocock-skills` (the workflow
+template's guide.md, Part 1 Step 1). Do not run the interview from memory.
 
-Work the tree in **rounds**. The **frontier** is every decision whose
-prerequisites are already settled: the questions you can ask _now_ without
-guessing at answers you haven't heard yet. Ask the whole frontier in one round:
-number each question and give your recommended answer. Then wait for the user's
-answers before the next round.
+- `grilling` runs the interview: a design tree worked in rounds, the whole
+  frontier each round, numbered ❓ questions each with a ➡️ recommended answer,
+  facts looked up by you, and decisions put to the user.
+- `domain-modeling` writes down what the interview settles, as it settles:
+  - `GLOSSARY.md` at the project root, updated the moment a term is resolved.
+    It holds terms only, never spec content.
+  - `docs/adr/NNNN-<slug>.md`, only for a decision that is hard to reverse,
+    surprising without context, and the result of a real trade-off. Most
+    sessions write none.
 
-Format a round like so:
+The tree grows from whatever the user brought. A "grilling round" anywhere in
+this workflow or in `feature-workflow` invokes `mattpocock-skills:grilling` for
+that round, plus `domain-modeling` when it resolves a term or an ADR-grade
+decision.
 
-```
-❓ **Q1** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
-
-➡️ <your recommended answer>
-
----
-
-❓ **Q2** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
-
-➡️ <your recommended answer>
-```
-
-Word each question so "yes" accepts your recommended answer.
-
-Each round the user answers reshapes the tree: settled decisions push the
-frontier outward and unblock questions that depended on them. Recompute the
-frontier and ask the next round. A question whose answer depends on another
-question still open in this round belongs to a _later_ round, not this one.
-
-Finding _facts_ is your job, never the user's. When a frontier question needs a
-fact from the environment (filesystem, tools, etc.), dispatch a sub-agent to
-find it. Don't ask the user for anything you could look up yourself. Don't
-block on it: a running exploration is an unsettled prerequisite, so only the
-questions downstream of it wait for the sub-agent to report. Ask the rest of
-the frontier now. The _decisions_ are the user's: put each to them and wait.
+Keep plan mode off while grilling, because it pushes toward a plan before the
+frontier is empty. If the frontier keeps growing past about 50 questions, the
+goal is too big for one spec. Stop, agree a smaller goal with the user, and put
+the rest under Out of Scope.
 
 **Targeted to the spec.** The tree is not complete until step 2 can write every
 line from a decision: each story's actor and outcome, its "Accepts when" and
@@ -108,9 +96,11 @@ Example:
 
 Turn the confirmed goal into a spec saved as `spec.md` at the project root.
 Do not interview here. Write from the decisions grilled in step 1. A gap found
-while writing goes back to step 1 as a grilling round.
+while writing goes back to step 1 as a grilling round. Write it in the step 1
+session, without `/clear` or `/compact` in between: most grilled answers live
+only in the conversation. `GLOSSARY.md` and the ADRs are the only part on disk.
 Each user story is numbered because
-`feature-workflow` step 8 uses these numbers as the E2E test matrix.
+`feature-workflow` uses these numbers as the test matrix (step 5 seams, step 8 E2E).
 
 ### Format
 
@@ -123,6 +113,7 @@ Each user story is numbered because
 ## Assumptions
 - <What's already true — existing accounts, APIs, infrastructure>
 - <What the user confirmed in step 1>
+- Decisions: `docs/adr/NNNN-<slug>.md` <one line each> | none
 
 ## Design references
 - Design system: `design-system/<slug>/MASTER.md` (page overrides in `pages/`)
@@ -153,9 +144,13 @@ Each user story is numbered because
 
 ### Rules
 
-- **Every story is testable.** Each story becomes one E2E scenario in
-  `feature-workflow` step 8, and each "Accepts when" and "Rejects when"
-  condition becomes one assertion in it. If you can't test it, rewrite it.
+- **Every story is testable.** Each "Accepts when" and "Rejects when"
+  condition becomes one assertion, at the seam the `feature-workflow` step 5
+  Test scope assigns it: an integration test, or the story's E2E scenario in
+  step 8. If you can't test it, rewrite it.
+- **Use the glossary's words.** Every domain noun in a story is a `GLOSSARY.md`
+  term, never one of its `_Avoid_` words. A term the glossary lacks goes back to
+  step 1. The spec links ADRs and never restates or contradicts them.
 - **Number every story. Numbers are permanent.** `feature-workflow`, test
   results, and `roadmap.md` reference them. Never renumber or reuse one. A
   changed story gets `Changed <date>: <reason>` under its heading. A removed
@@ -276,16 +271,17 @@ story can change another). Apply each row that matches.
 | Clarification, story text unchanged | no edit | no edit | continue |
 | A story in the NEXT phase changes | edit the story, add a `Changed` line | edit the NEXT phase only if its outcomes or "Done when" change | revise the plan (step 5), cut the revision (step 6) |
 | New requirement | new US number | add it to a LATER phase or a new phase | current phase unchanged unless the user says otherwise |
-| Conflicts with an approved story | no edit until the user picks | no edit | stop, show both stories, put the choice to the user as a grilling round (step 1 format), then classify again |
+| Conflicts with an approved story | no edit until the user picks | no edit | stop, show both stories, put the choice to the user as a grilling round (see step 1), then classify again |
 | Changes a story of a DONE phase | edit the story, add a `Changed` line | new LATER phase with the line `Reopens Phase <N>: <US-n changed, or what changes>`. The DONE entry stays untouched | built as its own phase |
 | Requirement removed or replaced | `Withdrawn` line, number kept, removed from `## Critical workflows` | remove it from LATER phases. Already shipped: a new phase `Reopens Phase <N>: US-<n> withdrawn`, done when the behavior is gone and the stories it touched still pass | the phase that removes the behavior deletes the tests of that behavior only. A test filed under the withdrawn story that covers behavior still shipped moves to the story that owns it. Its stored data, including records still in progress, stays unless the user decides otherwise |
-| Undo a past decision | edit the story, `Changed` line naming the date of the behavior it restores. A technical decision with no story: no edit | a new phase. A technical decision or a recorded user decision gets the line `Supersedes Phase <N> convention: <old> → <new>, <reason>` (or `decision`) | a forward change, built as a phase. To `git revert` instead, see **Reverting a phase** after step 4 |
+| Undo a past decision | edit the story, `Changed` line naming the date of the behavior it restores. A technical decision with no story: no edit | a new phase. A technical decision or a recorded user decision gets the line `Supersedes Phase <N> convention: <old> → <new>, <reason>` (or `decision`). A decision recorded in an ADR gets a new ADR marked `Supersedes NNNN`, and the old one is marked `Superseded by` | a forward change, built as a phase. To `git revert` instead, see **Reverting a phase** after step 4 |
 | UI or flow redesign | conditions unchanged: no edit. Conditions changed: as for a changed story | a new phase, `Reopens Phase <N>: <what changes>` | its E2E specs are updated without weakening any assertion. Screenshot baselines change only after the user approves the new screenshots |
 | Schema, API, or business-rule change | as above for each affected story. No story text changes: no edit | a new phase, even when no story text changes. Exception: every affected story is in the NEXT phase and none is in a DONE phase, then revise NEXT as for a changed NEXT story and put any `Supersedes` line in it | the Test scope must include Regression selection (`feature-workflow` step 8) |
 | Schema change with existing data | as above | as above | the plan includes the migration, how existing values map to the new columns (the user approves the mapping), a backup, a way to reverse it that touches only rows the migration changed, and every reader of the old columns (code, APIs, reports, exports, and installed clients still running older builds). Exception: adding an optional field that no existing value moves into needs only the migration, its default, and the readers. Backup, reverse, and test copy apply once existing values move or change. The dry run reports each case of the mapping with real examples, so the user approves the mapping on the data, not on a count. The migration and its reverse run first on a test copy the user provides (an export or backup restored into a throwaway deployment). The schema changes in two deploys: first add the new fields as optional and migrate, then remove the old field in a later phase, because the deployed schema must accept every existing row. The plan states the production order (deploy, dry run, run) for the user to carry out. If a push deploys automatically, the user decides when the change is merged. Never run it against production data yourself. Any loss of existing data needs the user's decision |
 
 **2. Impact.** Read `spec.md`, `roadmap.md`, the code and callers in the
-affected files, their tests, the latest `docs/test-results/`, and the schema.
+affected files, their tests, the latest `docs/test-results/`, the schema, and
+the ADRs in `docs/adr/` the change touches.
 Read the NEXT and every Paused branch too (`git diff <default>...<branch>`), since
 unmerged code can bypass the change. List every reader and every writer of the
 changed fields or rules, on the default branch and on those branches.
@@ -299,7 +295,7 @@ lines stay one line each.
 **3. Approval.** The change note needs the user's OK before any doc or code
 change. A clarification that edits nothing is the only exception. Decisions the
 change note raises (data mapping, retention, which story wins) are asked as a
-grilling round in step 1 format, and approval waits until that frontier is empty.
+grilling round (see step 1), and approval waits until that frontier is empty.
 
 **4. Return** to `feature-workflow` step 5 when the affected phase is NEXT. Otherwise
 it waits in the roadmap. One phase at a time still holds: a reopen phase waits as LATER unless the user moves it to

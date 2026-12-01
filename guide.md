@@ -37,7 +37,7 @@ The workflow calls plugins it does not include. Without them, steps fail silentl
 |---|---|---|---|
 | `superpowers` | Anthropic official marketplace | 7.0.0 | steps 5, 7–11 |
 | `ponytail` | community, `dietrichgebert/ponytail` | 5.3.3 | steps 6, 10, Cleanup |
-| `mattpocock-skills` | Anthropic official marketplace | 1.3.1 | optional: `wayfinder`, `to-spec`, `to-tickets`. They need `/setup-matt-pocock-skills` and an issue tracker, and publish there instead of `spec.md` and `roadmap.md`. Do not mix them with project-workflow in one project |
+| `mattpocock-skills` | Anthropic official marketplace | 1.3.1 | required: `grilling` and `domain-modeling` in step 1 and every grilling round. Optional: `wayfinder`, `to-spec`, `to-tickets`. Those need `/setup-matt-pocock-skills` and an issue tracker, and publish there instead of `spec.md` and `roadmap.md`. Do not mix them with project-workflow in one project |
 
 The skills quote these versions. After a plugin update, re-check `feature-workflow`'s
 Constraints section before relying on it.
@@ -111,7 +111,7 @@ teardown, common mistakes. Keep its safety patterns: a pinned test target that
 refuses to run when unset or pointing at production, reads-only against
 production, teardown that deletes everything the pass created. Look up what the
 repo already shows (test target, env var names, existing runner) yourself, then
-grill me in rounds (project-workflow step 1 format) about our environments,
+grill me in rounds (invoke mattpocock-skills:grilling) about our environments,
 shared accounts, and test data before writing.
 ```
 
@@ -134,10 +134,15 @@ What happens, and what you do:
 
 | Step | Claude does | You do |
 |---|---|---|
-| 1. Understand | grills you in rounds: numbered ❓ questions, each with a ➡️ recommended answer. For UI, shows a `ui-ux-pro-max` design preview | answer by number ("1 yes, 2 no, because…"), push back, approve the design, then confirm the one-sentence goal |
-| 2. Spec | writes numbered user stories (US-1, US-2…) with "Accepts when" and "Rejects when" from your answers, no new questions. Saves the design to `design-system/<slug>/MASTER.md` | check every story is testable |
+| 1. Understand | runs Pocock's `grilling` + `domain-modeling` (`/grill-with-docs`): rounds of numbered ❓ questions, each with a ➡️ recommended answer. Writes `GLOSSARY.md` as terms settle, and an ADR in `docs/adr/` only for hard-to-reverse decisions. For UI, shows a `ui-ux-pro-max` design preview | answer by number ("1 yes, 2 no, because…"), push back, say "I don't know" when true, approve the design, then confirm the one-sentence goal |
+| 2. Spec | writes numbered user stories (US-1, US-2…) in the glossary's terms, with "Accepts when" and "Rejects when" from your answers, no new questions. Saves the design to `design-system/<slug>/MASTER.md` | check every story is testable |
 | 3. Slice | fills roadmap.md, one phase NEXT, rest LATER | check the order and that Phase 0 is small |
 | 4. Route | fills CLAUDE.md "Project facts", hands Phase 0 to feature-workflow | confirm |
+
+Grilling tips: keep plan mode off. Don't `/clear` or `/compact` between steps 1
+and 2, because most answers live only in the conversation. Answering "yes" to
+every recommendation gives you Claude's spec, not yours. Twenty to fifty
+questions is normal. If it runs far past that, the goal is too big: split it.
 
 Already have a spec? Paste or point to it. Claude checks it against step 2's rules
 and grills you on any gaps before slicing:
@@ -225,7 +230,9 @@ nothing until you approve the list.
 - **Updating an existing project:** copy only
   `.claude/skills/project-workflow/` and `.claude/skills/feature-workflow/`.
   Never copy `CLAUDE.md`, `roadmap.md`, or `e2e-testing/` over filled ones: merge
-  new "Project facts" lines into CLAUDE.md §3 by hand. Older root
+  new "Project facts" lines into CLAUDE.md §3 by hand, and merge
+  `enabledPlugins` and `extraKnownMarketplaces` from `.claude/settings.json`
+  (the skills now require `mattpocock-skills`). Older root
   `PHASE-*-TEST-RESULTS.md` files stay where they are, and new phases write to
   `docs/test-results/`. Check that `.gitignore` does not ignore it.
 
