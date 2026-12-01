@@ -73,7 +73,7 @@ Match them to what the action can break:
 - A control with no working behavior does not ship.
 - Delete vs deactivate vs archive, retention, and reactivation are business
   policy. If `spec.md` does not decide them, stop and put them to the user as a
-  grilling round (`project-workflow` step 1 format). The answer enters
+  grilling round (invoke `mattpocock-skills:grilling`). The answer enters
   `spec.md` through `project-workflow` **Amend**. Never pick one yourself.
 - New modules, workflows, permissions, reports, or policies are scope
   expansion. They need a story first.
@@ -82,7 +82,7 @@ Match them to what the action can break:
   inside an unrelated phase.
 
 Each safeguard is an "Accepts when" or "Rejects when" condition of its story, so
-step 8 tests it.
+the step 5 Test scope assigns it a seam and it is tested there.
 
 ### Ponytail re-arm
 
@@ -112,8 +112,8 @@ Fixed rulings. Do not re-decide these per task:
 | ponytail's "one runnable check, no frameworks" vs `superpowers:test-driven-development` | **TDD wins.** |
 | ponytail rung 1 vs UI surface | **UI wins.** See ponytail scope above. |
 | An implementer's "left it per YAGNI" vs a reviewer's finding | **The reviewer wins.** `subagent-driven-development/task-reviewer-prompt.md` is explicit: a stated rationale never downgrades a finding's severity. Ponytail licenses building less, not defending after the fact. |
-| ponytail's "no new deps" vs a project with no test runner or E2E driver | **TDD wins.** The first phase that needs them installs them as its first task. Step 6 does not cut them. Until then, CLAUDE.md "Test command" reads `none yet, added in Phase <N>` |
-| A `mattpocock-skills` skill vs the skill a step names | **The named skill wins.** That plugin (1.3.1) is installed for `wayfinder`, `to-spec`, and `to-tickets` only — all three explicit-invoke. But 11 of its skills auto-invoke, and 9 overlap steps here: `codebase-design`, `domain-modeling`, `research`, `prototype`, `grilling` (step 5, and every grilling round in `project-workflow` step 1, Amend, and step 8 rule 5, which use the inline step 1 method), `tdd`, `diagnosing-bugs` (step 7), `code-review` (step 10), `pr` (step 11). Use what the step names, not what fires. |
+| ponytail's "no new deps" vs a project with no test runner, E2E driver, or pre-commit hook | **TDD wins.** The first phase that needs them installs them as its first tasks: runner first, then the hook. Step 6 does not cut them. Until then, CLAUDE.md "Test command" reads `none yet, added in Phase <N>` |
+| A `mattpocock-skills` skill vs the skill a step names | **The named skill wins.** That plugin (1.3.1) is required. The workflow names `grilling` and `domain-modeling` for `project-workflow` step 1 and every grilling round (step 5, Safeguards by risk, step 8 rule 5, Amend). `wayfinder`, `to-spec`, and `to-tickets` are optional and explicit-invoke. Other skills that auto-invoke overlap steps here: `codebase-design`, `research`, `prototype`, `tdd`, `diagnosing-bugs` (step 7), `code-review` (step 10), `pr` (step 11). Use what the step names, not what fires. |
 
 ### Test integrity
 
@@ -181,12 +181,18 @@ Where a project's own instructions name a different driver for its UI, that wins
 | Situation | Start at |
 |---|---|
 | Cleanup of files or docs | **Cleanup** below |
-| Bug, small fix, or small improvement that changes no story, schema, API, or business rule, and is not a redesign (a new layout or flow for a page or module) | a branch from the default branch, step 6 re-arm (no plan to cut, re-arm only), then steps 7–11 (`systematic-debugging` first for a bug). No roadmap entry. Before step 7, write the step 5 Test scope block once, at the top of `docs/test-results/FIX-<date>-<slug>.md`, where step 8 records the pass. A fix that touches UI gets the step 8 visual pass and the user's screenshot approval. Code that breaks an existing "Accepts when" or "Rejects when" condition is a fix. A change to the condition itself is Amend |
+| Bug, small fix, or small improvement that changes no story, schema, API, or business rule, and is not a redesign (a new layout or flow for a page or module) | a branch from the default branch, step 6 re-arm (no plan to cut, re-arm only), then steps 7–11 (`systematic-debugging` first for a bug). No roadmap entry. Before step 7, write the step 5 Test scope block once, at the top of `docs/test-results/FIX-<date>-<slug>.md`, where step 8 records the pass, and show its Seams line to the user for approval. A fix that touches UI gets the step 8 visual pass and the user's screenshot approval. Code that breaks an existing "Accepts when" or "Rejects when" condition is a fix. A change to the condition itself is Amend |
 | A requirement is added, changed, removed, or conflicts, or a redesign, schema, API, or business-rule change, before, during, or after the build | pause. Run `project-workflow` **Amend**, then go where its table sends you. A change to the NEXT phase resumes at step 5 with the plan revised, not rewritten |
 | Spec or plan already decided | step 5. A feature with no roadmap phase gets one first (`project-workflow` step 3), so it has a phase number and a "Shipped as" line |
 | Can't yet name the questions | stop — use `project-workflow` |
 
 The first matching row wins.
+
+**Project facts first.** Before step 5, or step 7 on the fix path, read
+CLAUDE.md "Project facts". A line still reading `<...>` is unfilled: fill it
+from the repo (package scripts, CI config, existing tests), show the user, and
+wait for OK. Never run a guessed command or treat the template's example list
+as the trust boundaries.
 
 ---
 
@@ -196,6 +202,8 @@ Turns "what" into "in what order, touching which files".
 
 Plan the phase marked NEXT in `roadmap.md`, from the stories it covers in
 `spec.md`. A bug or a request with no spec plans from the request itself.
+Read `GLOSSARY.md` and the ADRs in `docs/adr/` that touch the phase first. The
+plan uses the glossary's terms and does not reverse an ADR without an Amend.
 
 Skip `superpowers:brainstorming` if a map or spec already decided it. Keep it for
 implementation-level choices nothing has reached yet.
@@ -218,11 +226,24 @@ re-checks it against the real diff and records it.
 
 ```
 Feature: <phase>, US-<n>, US-<n>
-Feature tests: unit and integration for the new code, E2E for US-<n>, US-<n>
+Seams: US-<n> e2e: <conditions> | integration: <conditions> (each seam: catches <what>, misses <what>)
+Feature tests: unit and integration for the new code and every integration condition, E2E for US-<n>, US-<n>
 Regression E2E: <DONE phase: US specs to rerun, reason> | none, <reason>
 System E2E: <CW specs> | none
 Full E2E run: yes, <trigger from step 8> | no
 ```
+
+**Seams: test each condition at the lowest layer that can see it.** A
+condition is `e2e` only when it is the story's happy path, or is visible only
+through the real UI, real auth, a real process boundary, or a third party.
+Everything else is `integration`: the real handler and a real test database,
+no browser. That includes most of the step 8 edge-case list. Browser tests are
+the slowest and flakiest layer (Google measured 14% of large tests flaky against
+0.5% of small ones). Every condition moved down saves runtime and reruns. The
+user approves the seams with the plan, so each seam states what it catches and
+what it misses. Test names use the `GLOSSARY.md` terms and read as
+capabilities ("manager can approve a submitted request"), not as mechanics
+("approve calls updateStatus").
 
 ## 6. Re-arm ponytail on the plan — the cut gate
 
@@ -248,6 +269,14 @@ Bug instead of a plan → `superpowers:systematic-debugging` first.
 UI code uses MASTER.md tokens and follows `ui-ux-pro-max` rules, searched one
 concern at a time with `--domain ux`. No raw hex or ad hoc spacing in components.
 
+**Pre-commit gate.** A pre-commit hook runs the typecheck (if the language has
+one) and the `Test command`, so a failure blocks the commit and the agent sees
+it right away, not at step 9. A project without the hook gets it as the
+current phase's first task: Husky for JS/TS, `pre-commit` for Python, otherwise
+a script in `.git/hooks`. If the full `Test command` takes over about a minute,
+the hook runs only the tests related to the staged files, and step 9 still runs
+everything. Fix a failing hook. Never bypass it with `--no-verify`.
+
 ## 8. Real-world E2E — prove it against the actual system
 
 Read `.claude/skills/e2e-testing/SKILL.md` before running a live pass — it
@@ -261,8 +290,9 @@ deletes nothing, and uses no stored credentials.
 Unit, lint, and API tests prove the pieces. This proves the *use case*.
 
 **Where the cases come from:** the numbered user stories **this phase covers**
-in `spec.md`. One story = one scenario, and each of its "Accepts when" and
-"Rejects when" conditions is one assertion in that scenario. The test matrix is
+in `spec.md`. One story = one scenario, and each condition the Test scope
+tags `e2e` is one assertion in that scenario. Conditions tagged `integration`
+were proven in step 7 and are not repeated here. The test matrix is
 already written; don't re-invent it at test time. Entered without a spec,
 enumerate the user-visible outcomes first. Stories from DONE phases run again
 only when **Regression selection** picks them.
@@ -278,7 +308,8 @@ Fixtures, mocking boundary, and the mutation check are in **Test integrity** abo
 **Edge cases — enumerate, don't imagine:** empty / zero / one / many · malformed
 and wrong-type input · unauthorized and expired auth · slow, failed, and partial
 network · duplicate and concurrent submission · unicode, very long strings,
-injection-ish payloads · offline or interrupted mid-flow.
+injection-ish payloads · offline or interrupted mid-flow. Each one goes to the
+lowest seam that can see it, usually integration.
 
 **Pick the driver by target:**
 
@@ -295,15 +326,17 @@ outright, and that overrides this table.
 **Test layout.** Follow the project's existing layout if it has one, and keep
 the naming:
 
-- `tests/e2e/features/us-<n>-<slug>.*`: one spec per story, holding all of its
-  edge cases.
+- `tests/e2e/features/us-<n>-<slug>.*`: one spec per story, holding its
+  `e2e`-tagged conditions.
 - `tests/e2e/system/cw-<n>-<slug>.*`: one spec per critical workflow in
   `spec.md`. It chains the stories and asserts the hand-offs between them, not
   each story's edge cases again.
 - `tests/fixtures/`: captured fixtures shared by both.
 
-In a project with one spec file per app, a story is a `describe` block named
-`US-<n>`, and "run its spec" means `--grep "US-<n>"`.
+"Run a story's spec" means passing its file to the runner
+(`tests/e2e/features/us-<n>-*`). In a project with one spec file per app, a
+story is a `describe` block named `US-<n>`, run with `--grep "US-<n>\b"` so
+US-1 does not also match US-10.
 
 Regression is a selection of feature specs, not a separate suite. A scenario
 lives in one spec. Later phases rerun it and never copy it.
@@ -315,6 +348,47 @@ semi-manual login, or for the visual pass. Never use it as a second behavior
 pass over a story a spec covers.
 
 The phase that ships a critical workflow's last story writes its system spec.
+
+**Writing specs.** Playwright names are used below. A native driver uses its
+equivalent.
+
+- **Tracer bullet first.** A project's first E2E spec is a walking skeleton:
+  start the app, authenticate with the saved session, and see one seeded
+  record. It must be green before any story spec, so the driver, auth, data,
+  and runner are proven once and not debugged inside a story.
+- **One spec at a time.** Write one story's spec, run it, run the mutation check
+  (Test integrity), and only then write the next. Never write every spec and
+  then run them.
+- **Locators the user sees.** Use `getByRole`, `getByLabel`, and `getByText`.
+  Use `data-testid` only when there is no user-facing handle. Never use CSS or
+  XPath tied to layout, because a refactor breaks those without changing
+  behavior.
+- **Assert the outcome, not a proxy.** Assert what the story names, such as the
+  row in the table or the value after a reload. A URL change, a toast, an HTTP
+  200, or a spinner disappearing is a proxy. Use auto-retrying assertions
+  (`await expect(locator).toHaveText(...)`), never a one-shot `isVisible()` or a
+  fixed sleep.
+- **Each spec owns its data.** Create data through the API or a seed function in
+  `beforeEach`, not through the UI, unless the UI is what is under test. Use
+  unique names (`US-<n>-<random>`). No spec depends on another spec's data or
+  order. This is what lets the suite run with `fullyParallel: true`.
+- **No real third party in a committed spec.** Serve a captured fixture at the
+  network boundary (`page.route`), or use the service's sandbox. Real
+  third-party behavior is checked by a probe or by the `e2e-testing` live pass.
+
+**Speed: the loop while writing and fixing.**
+
+- Run one story's spec (see **Test layout**), and after a failure run
+  `--last-failed`. Never run the full suite to check one fix.
+- Use `--reporter=line`, plus `trace: 'retain-on-failure'` and
+  `screenshot: 'only-on-failure'`. Read the trace before editing.
+- Sessions come from **Browser automation**. With auth test mode, one setup
+  project creates a session per role each run. With a user-created saved
+  session, specs reuse that file and nothing logs in. Either way only the login
+  spec logs in through the UI, with the throwaway test account.
+- Keep `retries: 0` locally so flakes show. CI may use 1. A test that passed
+  only on retry is listed as flaky in the results file and fixed in this
+  change, never ignored.
 
 **Visual pass** (any change that touches UI: phase, fix, or cleanup).
 Screenshot each changed screen at each width in the spec's Design references,
@@ -383,15 +457,19 @@ Its root-cause phases, its stop after 3 failed fixes, and its
 4. Environment, external service, or isolation failure: stop and report. Do not
    change app code for it.
 5. Changing a test's expected result requires the US condition that justifies
-   it. If the spec is ambiguous, ask a grilling round (`project-workflow` step 1
-   format: numbered ❓ question, ➡️ recommended answer, facts looked up by you,
-   only dependent questions wait).
+   it. If the spec is ambiguous, ask a grilling round (invoke
+   `mattpocock-skills:grilling`).
    An answer that changes a story goes through Amend. Never weaken an assertion, delete a case,
    or loosen a wait to get green.
 6. After the fix, rerun the failed spec plus the specs Regression selection
    picks for the files the fix touched.
 7. Root cause not established: stop and report the evidence and the hypotheses
    already ruled out.
+
+**A stop blocks the phase.** Any stop in step 8 (items 4 and 7, a missing login
+setup, screenshots not yet approved) writes `BLOCKED: <reason>` as the first
+line of the results file. Steps 10–12 do not start until step 8 is green and
+the user approved the screenshots. Remove the line then.
 
 **Record the pass** in `docs/test-results/PHASE-<N>-TEST-RESULTS.md`, once:
 date, driver, the runner's summary pasted as output (not pass/fail retyped per
@@ -437,8 +515,8 @@ tweak is what ponytail exists to prevent. Run it when the diff touches any of:
 - crypto, secrets, or credential storage
 - a network-facing handler, or a new dependency
 
-Extend that list with whatever the current project treats as a trust boundary —
-its `CLAUDE.md` / `AGENTS.md` usually names them. In an app that talks to remote
+Extend that list with the "Trust boundaries" line in CLAUDE.md "Project
+facts". In an app that talks to remote
 hosts, that includes anything crossing the wire, running over SSH, or spawning a
 user-supplied binary.
 
@@ -456,22 +534,37 @@ touch, layout, typography and color, forms, navigation) and MASTER.md. It
 reports only. A `/ponytail-review` finding that removes a UI state or a design
 element is rejected under **Ponytail scope**.
 
+**Spec coverage.** Before step 11, list each "Accepts when" and "Rejects when"
+condition in scope next to the test that asserts it (file and test name), at
+its tagged seam. A third-party condition the committed spec can only fake cites
+its `e2e-testing` live-pass entry in the results file. A condition with no
+assertion blocks step 11.
+
 Pair with `superpowers:receiving-code-review` when acting on findings — it holds
 the YAGNI-defense procedure (grep for real usage before implementing a
 reviewer's suggestion).
 
+**Re-verify after fixes.** A finding applied here changes code steps 8 and 9
+already passed. Rerun step 9 and the specs Regression selection picks for the
+files the fix touched, update Spec coverage, and get a changed screen's
+screenshots approved again. Append the reruns to the results file.
+
 ## 11. `superpowers:finishing-a-development-branch`
 
-Merge, rebase, or abandon — decided once. A change that touches UI merges only
-after the user approved its screenshots in step 8.
+Merge locally or open a PR, decided once. Start only when the results file has
+no `BLOCKED` line and step 10's reruns are green. A change that touches UI
+merges only after the user approved its screenshots.
 
 ## 12. Roadmap
 
-If the merged work completes the phase marked NEXT, apply the roadmap rule in CLAUDE.md. Otherwise skip.
-The merge hash exists only after the merge, so commit the roadmap edit directly
-on the default branch as `roadmap: Phase <N> DONE`. If a test deployment now
-exists and `.claude/skills/e2e-testing/SKILL.md` is still the placeholder, tell
-the user to replace it (guide.md Part 1, Step 4).
+Runs once the merge exists. Merged locally: now. Merged through a PR: when the
+user reports the merge, or at the next session's start if `git log <default>`
+shows it. If the merged work completes the phase marked NEXT, apply the roadmap
+rule in CLAUDE.md. Otherwise skip. Commit the roadmap edit on the default
+branch as `roadmap: Phase <N> DONE`. If the default branch rejects direct
+pushes, open it as its own PR. If a test deployment now exists and
+`.claude/skills/e2e-testing/SKILL.md` is still the placeholder, tell the user to
+replace it (the workflow template's guide.md, Part 1 Step 4).
 
 ---
 
@@ -484,7 +577,7 @@ a cleanup task.
 2. For each candidate, grep its references across source, tests, config, build
    scripts, and CI. `git ls-files` and `.gitignore` separate source from
    generated output. A file name or an apparent lack of use is not evidence.
-3. Never candidates: `spec.md`, `roadmap.md`, `CLAUDE.md`, `guide.md`,
+3. Never candidates: `spec.md`, `roadmap.md`, `CLAUDE.md`, `GLOSSARY.md`,
    `design-system/`, screenshot baselines, `docs/test-results/`,
    ADRs, config, and fixtures a spec still references.
 4. Present the list with the evidence per file. Delete or move only what the

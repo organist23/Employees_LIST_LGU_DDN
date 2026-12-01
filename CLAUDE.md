@@ -37,6 +37,8 @@ In addition to clearly communicating, it's important that we clearly communicate
 - Do not speculate on abstractions for future requirements.
 - Do not claim completion without evidence.
 - Never add a co-author to a commit message.
+- Never type credentials, MFA codes, or secrets into a browser, command, or file. At a login wall, ask the user to log in.
+- Never bypass a git hook with `--no-verify`. Fix what it reports.
 - After merging a phase (`feature-workflow` step 12), update roadmap.md: mark it DONE with merge hash and date, add Verified and Shipped as, add Picked up from and Conventions later phases inherit when they apply, promote the next phase to NEXT (a Paused phase first, removing its Paused line). Edit no other phase.
 - For completed work, concisely restate it but do not overload with response detail.
 
