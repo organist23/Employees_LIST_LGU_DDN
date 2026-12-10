@@ -33,15 +33,21 @@ Deliberately not built, and why: Edit and Delete on the detail screen, because P
 
 Conventions later phases inherit: tabs live in `src/app/(tabs)/` and pushed screens at the `src/app/` root, so a new tab adds one `Tabs.Screen` in `(tabs)/_layout.tsx`; Office full names come only from `officeName()`; Employee rows reuse `EmployeeRow` and the Head mark reuses `HeadTag`; screen tests drive the real router through `renderApp` and the shared `screens` map in `tests/helpers/router.tsx`, so a new screen is added there once.
 
-### Phase 2 — Dashboard NEXT
+### Phase 2 — Dashboard ✅ DONE (merged `547e1e0`, 2026-12-10)
 
 Covers US-5.
 
 - Dashboard tab with the total and a count per Employment Status, each opening its list
 
+**Verified** 2026-12-10, with the full E2E run that closes Part one. Results: `docs/test-results/PHASE-2-TEST-RESULTS.md`.
+
+Shipped as `src/status.ts` (`statusCounts`, `employeeCount`), `src/app/(tabs)/dashboard.tsx` (`Dashboard`), `src/app/status/[status].tsx` (`StatusScreen`), `src/app/(tabs)/_layout.tsx` (`TabsLayout`, Dashboard tab), `src/app/(tabs)/offices.tsx` (`Offices`, now uses `employeeCount`). Tables: none changed.
+
+Conventions later phases inherit: Employee count wording comes only from `employeeCount()`; a route param that can hold spaces is pushed with `encodeURIComponent`; the Dashboard has no search box (owner decision 2026-12-10, Search stays the first tab).
+
 ## Part two — Maintain the roster
 
-### Phase 3 — Add and edit Employees LATER
+### Phase 3 — Add and edit Employees NEXT
 
 Covers US-6, US-7, US-10.
 
