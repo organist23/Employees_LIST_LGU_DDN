@@ -39,7 +39,7 @@ function Roster({ onError }: { onError: (e: Error) => void }) {
           contentStyle: { backgroundColor: color.background },
         }}
       >
-        <Stack.Screen name="index" options={{ headerShown: false }} />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="employee/[id]" options={{ title: 'Employee' }} />
       </Stack>
     </EmployeesContext.Provider>
