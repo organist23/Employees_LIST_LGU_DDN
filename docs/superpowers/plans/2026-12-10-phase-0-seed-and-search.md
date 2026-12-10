@@ -6,7 +6,7 @@
 
 **Architecture:** A Node seed builder (exceljs, dev only) reads the two receiving workbooks and writes `assets/seed/employees.json` plus `docs/seed-report.md`. The app imports that JSON, writes it into expo-sqlite once (guarded by a `meta` flag), loads all Employees into memory, and filters them with a pure search function on every keystroke.
 
-**Tech Stack:** Expo (current SDK, run in Expo Go), TypeScript, expo-router, expo-sqlite, @expo-google-fonts/atkinson-hyperlegible, exceljs (dev), jest-expo, Node's built-in `node:sqlite` (tests only), Husky, Maestro.
+**Tech Stack:** Expo (current SDK, run in Expo Go), TypeScript, expo-router, expo-sqlite, @expo-google-fonts/atkinson-hyperlegible, exceljs (dev), jest-expo, Node's built-in `node:sqlite` (tests only), Husky, React Native Testing Library.
 
 **Spec:** `spec.md` (US-1, US-2). Glossary: `GLOSSARY.md`. Design: `design-system/lgu-employee-inventory/MASTER.md` and `pages/search.md`.
 
@@ -49,7 +49,6 @@
 | `app/index.tsx` | Search screen |
 | `app/employee/[id].tsx` | Placeholder detail (Phase 1 replaces it) |
 | `tests/` | Jest tests, `tests/fixtures/`, `tests/helpers/sqlite.ts` |
-| `.maestro/` | `tests/e2e` equivalent for Maestro: `features/us-2-search.yaml`, `tracer.yaml` |
 
 ---
 
@@ -187,17 +186,16 @@ Screen per `pages/search.md`:
 - [ ] **Step 5:** Verify in Expo Go: the app opens with the keyboard up and every seeded Employee listed.
 - [ ] **Step 6:** Commit `feat: search screen`.
 
-### Task 7: Maestro E2E
+### Task 7: Phone checklist (step 8)
 
-**User setup before this task (the agent does not install system software):** install Java 17 and Maestro, add `%LOCALAPPDATA%\Android\Sdk\platform-tools` to PATH, then start an Android emulator with Expo Go installed, or connect the phone by USB with USB debugging on. Tell Claude when `adb devices` lists it.
+**Read `.claude/skills/e2e-testing/SKILL.md` first.** No automated UI driver. The owner runs the checklist in Expo Go on their phone.
 
 **Files:**
-- Create: `.maestro/tracer.yaml`, `.maestro/features/us-2-search.yaml`
+- Create: `docs/test-results/PHASE-0-TEST-RESULTS.md`
 
-- [ ] **Step 1: Tracer.** `openLink: exp://127.0.0.1:8081` (with `adb reverse tcp:8081 tcp:8081` on a phone). Then assert the search box `Search employees` is visible and one name from the approved seed (the first A–Z) is visible. Run `maestro test .maestro/tracer.yaml`. Expected: PASS.
-- [ ] **Step 2: US-2 spec, e2e conditions only:** the app opens with search focused (`inputText` without tapping works). Typing a real seeded first name narrows the list to its matches. Tapping a result opens the detail placeholder, and back shows the same query text. "Clear search" restores the full list. Pasting a 200-character string shows "No employee found".
-- [ ] **Step 3:** Run it, then mutation-check: break the filter and confirm red, then revert.
-- [ ] **Step 4:** Commit `test(e2e): tracer and US-2 search`.
+- [ ] **Step 1:** Write the checklist at the top of the results file, one line per `e2e` condition below, with no real names: first launch shows the full A–Z list and the count matches the seed report total; the search box is focused with the keyboard up; typing narrows with each letter and no visible lag; tapping a result opens the placeholder, and back keeps the query and scroll; ✕ clears; pasting a long string shows "No employee found"; the screen matches MASTER.md and `pages/search.md` at the phone width and at 360dp (largest display size).
+- [ ] **Step 2:** The owner runs it with `npx expo start` and Expo Go. Record each result. Each fail gets a Jest test that reproduces it before the fix.
+- [ ] **Step 3:** Commit `test: Phase 0 phone checklist results`.
 
 ---
 
@@ -208,10 +206,10 @@ Feature: Phase 0 — Seed and search, US-1, US-2
 Seams:
   US-1 integration (Jest + fixtures + real SQLite via node:sqlite): office mapping, status by fill, Head → Needs Review, suffix split, name cleaning, problems listed not dropped, no ID stored, seed runs once, never re-seeds after delete-all, failed seed rolls back. Catches: parser and seed-guard bugs. Misses: expo-sqlite on device differences.
   US-1 manual gate: seed report approved by the user, counts match the real files. Catches: wrong reading of real data. Misses: nothing automated.
-  US-1 e2e (tracer): app on device shows a real seeded name on first launch. Catches: JSON bundling and expo-sqlite on device. Misses: count accuracy (integration covers it).
+  US-1 e2e (phone checklist): first launch shows the full list and the seed total. Catches: JSON bundling and expo-sqlite on device. Misses: per-Office accuracy (integration covers it).
   US-2 integration (Jest): word order, case, ñ, punctuation, empty/space-only query, long query, highlight ranges, name format, speed < 5 ms/query in Node; component tests for filter-as-you-type, no-results text, clear, Head tag. Catches: logic and render bugs. Misses: real keyboard, focus, navigation, device speed.
-  US-2 e2e (Maestro): opens focused, type narrows list, open result and back keeps query, clear, paste long string. Catches: real keyboard/focus/navigation. Misses: 100 ms on device (timed by hand in the visual pass).
-Feature tests: unit and integration for scripts/seed, src/db, src/search, search screen; E2E for US-2 (US-1 via tracer)
+  US-2 e2e (phone checklist, run by the owner): opens focused, narrows per keystroke with no visible lag, open result and back keeps query, clear, long paste, look at 412dp and 360dp. Catches: real keyboard, focus, navigation, device speed, visuals. Misses: not rerunnable automatically; Jest component tests carry the regression load.
+Feature tests: unit and integration for scripts/seed, src/db, src/search, search screen; phone checklist for US-1 and US-2
 Regression E2E: none, no DONE phases
 System E2E: none (CW-1 is written by Phase 1)
 Full E2E run: no, Phase 0 doesn't complete Part one

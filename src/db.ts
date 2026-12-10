@@ -1,0 +1,59 @@
+import type { SQLiteDatabase } from 'expo-sqlite';
+import { STATUSES, type Employee, type SeedEmployee } from './types';
+
+export type Db = Pick<SQLiteDatabase, 'execAsync' | 'withTransactionAsync'> & {
+  runAsync(sql: string, params: (string | number)[]): Promise<unknown>;
+  getAllAsync<T>(sql: string, params: (string | number)[]): Promise<T[]>;
+  getFirstAsync<T>(sql: string, params: (string | number)[]): Promise<T | null>;
+};
+
+export async function migrate(db: Db): Promise<void> {
+  await db.execAsync(`
+    CREATE TABLE IF NOT EXISTS employees (
+      id INTEGER PRIMARY KEY,
+      last_name TEXT NOT NULL,
+      first_name TEXT NOT NULL,
+      middle_name TEXT NOT NULL DEFAULT '',
+      suffix TEXT NOT NULL DEFAULT '',
+      office TEXT NOT NULL,
+      status TEXT NOT NULL CHECK (status IN (${STATUSES.map((s) => `'${s}'`).join(', ')})),
+      is_head INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
+  `);
+}
+
+// Runs once per install: the meta flag outlives deleting every Employee, and a failed seed rolls back with it.
+export async function seedIfEmpty(db: Db, seed: SeedEmployee[]): Promise<boolean> {
+  // An empty seed (fresh clone before `npm run seed`) must not mark the install as seeded.
+  if (seed.length === 0 || (await db.getFirstAsync("SELECT 1 FROM meta WHERE key = 'seeded'", []))) return false;
+  await db.withTransactionAsync(async () => {
+    for (const e of seed) {
+      await db.runAsync(
+        'INSERT INTO employees (last_name, first_name, middle_name, suffix, office, status, is_head) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        [e.lastName, e.firstName, e.middleName, e.suffix, e.office, e.status, e.isHead ? 1 : 0],
+      );
+    }
+    await db.runAsync("INSERT INTO meta (key, value) VALUES ('seeded', '1')", []);
+  });
+  return true;
+}
+
+type Row = {
+  id: number; last_name: string; first_name: string; middle_name: string;
+  suffix: string; office: string; status: Employee['status']; is_head: number;
+};
+
+export async function listEmployees(db: Db): Promise<Employee[]> {
+  const rows = await db.getAllAsync<Row>('SELECT * FROM employees ORDER BY last_name, first_name, middle_name', []);
+  return rows.map((r) => ({
+    id: r.id,
+    lastName: r.last_name,
+    firstName: r.first_name,
+    middleName: r.middle_name,
+    suffix: r.suffix,
+    office: r.office,
+    status: r.status,
+    isHead: r.is_head === 1,
+  }));
+}
