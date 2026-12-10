@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useEmployees } from '../../employees';
-import { statusCounts } from '../../status';
+import { employeeCount, statusCounts } from '../../status';
 import { color, font, space } from '../../theme';
 
 export default function Dashboard() {
@@ -15,15 +15,15 @@ export default function Dashboard() {
       data={counts}
       keyExtractor={(s) => s.status}
       ListHeaderComponent={
-        <View style={styles.card} accessible accessibilityLabel={`${employees.length} Employees in total`}>
+        <View style={styles.card} accessible accessibilityLabel={`${employeeCount(employees.length)} in total`}>
           <Text style={styles.total}>{employees.length}</Text>
-          <Text style={styles.totalLabel}>Employees</Text>
+          <Text style={styles.totalLabel}>{employees.length === 1 ? 'Employee' : 'Employees'}</Text>
         </View>
       }
       renderItem={({ item }) => (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`${item.status}, ${item.count}`}
+          accessibilityLabel={`${item.status}, ${employeeCount(item.count)}`}
           onPress={() => router.push(`/status/${encodeURIComponent(item.status)}`)}
           style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
         >

@@ -71,5 +71,5 @@ test('the Dashboard tab opens from the tab bar', async () => {
   mockDb.getAllAsync.mockResolvedValue(rows);
   await renderRouter(routes);
   await fireEvent.press(await screen.findByLabelText(/^Dashboard, tab/));
-  expect(await screen.findByLabelText('1 Employees in total')).toBeTruthy();
+  expect(await screen.findByLabelText('1 Employee in total')).toBeTruthy();
 });

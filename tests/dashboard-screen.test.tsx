@@ -16,14 +16,15 @@ test('shows the total and every Employment Status count, zeros included', async 
   await renderApp(roster, '/dashboard');
   expect(await screen.findByLabelText('5 Employees in total')).toBeTruthy();
   for (const s of STATUSES) expect(screen.getByText(s)).toBeTruthy();
-  expect(screen.getByLabelText('Job Order, 2')).toBeTruthy();
-  expect(screen.getByLabelText('Contract of Service, 0')).toBeTruthy();
-  expect(screen.getByLabelText('Co-terminous, 0')).toBeTruthy();
+  expect(screen.getByLabelText('Job Order, 2 Employees')).toBeTruthy();
+  expect(screen.getByLabelText('Contract of Service, 0 Employees')).toBeTruthy();
+  expect(screen.getByLabelText('Co-terminous, 0 Employees')).toBeTruthy();
+  expect(screen.getByLabelText('Casual, 1 Employee')).toBeTruthy();
 });
 
 test('tapping a status lists its Employees A–Z with their Office', async () => {
   await renderApp(roster, '/dashboard');
-  await fireEvent.press(await screen.findByLabelText('Job Order, 2'));
+  await fireEvent.press(await screen.findByLabelText('Job Order, 2 Employees'));
   const names = await screen.findAllByTestId('employee-name');
   expect(names.map((n) => n.props.accessibilityLabel)).toEqual(['BRAVO, ALFA', 'DELTA, ALFA']);
   expect(screen.getByText('GSO')).toBeTruthy();
@@ -54,5 +55,5 @@ test('counts follow the roster without a restart', async () => {
   await render(ui(roster));
   await screen.rerender(ui([...roster, emp(6, 'GOLF', 'MO', { status: 'Job Order' })]));
   expect(screen.getByLabelText('6 Employees in total')).toBeTruthy();
-  expect(screen.getByLabelText('Job Order, 3')).toBeTruthy();
+  expect(screen.getByLabelText('Job Order, 3 Employees')).toBeTruthy();
 });
