@@ -23,7 +23,7 @@ Conventions later phases inherit: screens live in `src/app/` (SDK 58 Expo Router
 Covers US-3, US-4.
 
 - Tapping a result opens the Employee's details
-- Offices tab lists Offices with counts and each Office's Employees
+- Offices tab lists Offices with full name, count and Head of Office, and each Office's Employees
 
 **Done when:** US-3 and US-4 pass, and the CW-1 system spec (seed → search → detail) passes.
 

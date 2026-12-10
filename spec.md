@@ -13,7 +13,7 @@ A personal offline Android app that holds the LGU's current roster of about 410 
 - The ID No. column in the source files is not imported. The app never stores or shows it.
 - An Employee record holds: last name, first name, middle name, suffix, Office, Employment Status, Head of Office (yes/no). Names are stored in uppercase.
 - Employment Status values: Permanent, Casual, Co-terminous, Job Order, Contract of Service, Needs Review.
-- Office list (26, abbreviations only). Source headers map as follows:
+- Office list (26). Each Office has an abbreviation and a full name (table below). Source headers map as follows:
   - MO ← `MAYORS OFFICE`, `SUB OFFICE/MO`, `OFFICE OF THE MAYOR`
   - MTO ← `MTO`, `MARKET/MTO`, `SLAUGHTER/MTO`
   - MPDO ← `MPDO`, `MPDC`
@@ -21,6 +21,37 @@ A personal offline Android app that holds the LGU's current roster of about 410 
   - LCR ← `LCR`, `MCR`
   - MACCO ← `MACCO`, `ACCOUNTING OFFICE`
   - One-to-one: HRMO, PESO, TOURISM, MENRO, MASSO, MBO, SB, MCDO, LYDO, GSO, MAGRO, MSWDO, MDRRMO, MEO, DTI, DAR, DILG, COA, PNP, COMELEC
+- Office full names (approved 2026-12-10):
+
+  | Abbr. | Full name |
+  |---|---|
+  | MO | Office of the Mayor |
+  | SB | Sangguniang Bayan |
+  | GSO | General Services Office |
+  | MDRRMO | Municipal Disaster Risk Reduction and Management Office |
+  | MSWDO | Municipal Social Welfare and Development Office |
+  | MCDO | Municipal Cooperative Development Office |
+  | MAGRO | Municipal Agriculture Office |
+  | MPDO | Municipal Planning and Development Office |
+  | MENRO | Municipal Environment and Natural Resources Office |
+  | MASSO | Municipal Assessor's Office |
+  | MHO | Municipal Health Office |
+  | TOURISM | Municipal Tourism Office |
+  | MEO | Municipal Engineering Office |
+  | MTO | Municipal Treasurer's Office |
+  | MACCO | Municipal Accounting Office |
+  | MBO | Municipal Budget Office |
+  | LCR | Local Civil Registry Office |
+  | HRMO | Human Resource Management Office |
+  | PESO | Public Employment Service Office |
+  | LYDO | Local Youth Development Office |
+  | DILG | Department of the Interior and Local Government |
+  | DTI | Department of Trade and Industry |
+  | COA | Commission on Audit |
+  | PNP | Philippine National Police |
+  | DAR | Department of Agrarian Reform |
+  | COMELEC | Commission on Elections |
+
 - Decisions: none recorded as ADRs.
 
 ## Design references
@@ -68,10 +99,12 @@ A personal offline Android app that holds the LGU's current roster of about 410 
 - [ ] A query of only spaces filters the list.
 
 ### US-3: View an Employee
+Changed 2026-12-10: a Head of Office's detail screen names the Office they head, with its full name.
 **As** the owner, **I want** to open an Employee's record, **so that** I can see their full name, Office and Employment Status.
 
 **Accepts when:**
-- [ ] The detail screen shows full name, Office, Employment Status, and a Head of Office mark when set.
+- [ ] The detail screen shows full name, Office (abbreviation and full name) and Employment Status.
+- [ ] A Head of Office's detail screen shows `Head of <Office>`, for example `Head of GSO`.
 - [ ] The detail screen has Edit (US-7) and Delete (US-8) actions.
 - [ ] Matches MASTER.md at 360dp and 412dp.
 
@@ -79,13 +112,16 @@ A personal offline Android app that holds the LGU's current roster of about 410 
 - [ ] An empty middle name or suffix leaves a stray space or comma in the displayed full name.
 
 ### US-4: Browse Employees by Office
+Changed 2026-12-10: each Office row shows its full name and its Head of Office, so the owner sees who heads which Office.
 **As** the owner, **I want** to see Employees grouped by Office, **so that** I can check who works in each Office.
 
 **Accepts when:**
-- [ ] The Offices tab lists every Office that has at least one Employee, A–Z, each with its Employee count.
+- [ ] The Offices tab lists every Office that has at least one Employee, A–Z, each with its abbreviation, full name and Employee count.
+- [ ] Each Office row shows `Head: <LAST, FIRST MIDDLE SUFFIX>`. An Office with 2 or more Heads of Office lists every name, comma-separated.
+- [ ] An Office with no Head of Office shows `No Head of Office` in muted text.
 - [ ] Tapping an Office lists its Employees. Head of Office Employees come first with a "Head" tag, then the rest A–Z by last name.
 - [ ] Tapping an Employee opens US-3.
-- [ ] Counts reflect adds, edits and deletes without restarting the app.
+- [ ] Counts and Heads of Office reflect adds, edits and deletes without restarting the app.
 - [ ] Matches MASTER.md at 360dp and 412dp.
 
 **Rejects when:**
