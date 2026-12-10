@@ -1,47 +1,55 @@
 # Roadmap
 
-## Part one — <goal of this group of phases>
+## Part one — Find any Employee
 
-### Phase 0 — <Name> ✅ DONE (merged `abc1234`, 2026-01-01)
+### Phase 0 — Seed and search NEXT
 
-<One sentence: why this phase comes here.>
-Covers US-<N>, US-<N>.
+Search is the app's main purpose, and it proves the whole stack: Excel → seed report → SQLite on the phone → instant search.
+Covers US-1, US-2.
 
-- <User-visible outcome>
-- <User-visible outcome>
+- Approved seed report, with the roster loaded on first launch
+- Search tab opens focused, filters by name as you type, shows Office and Employment Status
 
-**Done when:** <checkable condition>. — **Verified** <date>. Results: `docs/test-results/PHASE-<N>-TEST-RESULTS.md`.
+**Done when:** the app on an Android phone holds exactly the approved seed report's Employees, and the US-2 criteria pass, including 100 ms per keystroke.
 
-Shipped as `<file>`: <functions>. Tables: <tables it writes, or none>.
+Deliberately not built, and why: tapping a result opens only a placeholder screen, because Phase 1 owns the detail screen. Offices tab, Dashboard and "Add employee" buttons are not shown, because Phases 1–3 own them.
 
-Deliberately not built, and why: <thing>, because <later phase owns it>.
+### Phase 1 — Employee detail and Offices LATER
 
-Picked up from phase N: <anything carried over>.
+Covers US-3, US-4.
 
-Conventions later phases inherit: <rule>.
+- Tapping a result opens the Employee's details
+- Offices tab lists Offices with counts and each Office's Employees
 
-### Phase 1 — <Name> NEXT
+**Done when:** US-3 and US-4 pass, and the CW-1 system spec (seed → search → detail) passes.
 
-<One sentence: why this phase comes here.>
-Covers US-<N>, US-<N>.
+Deliberately not built, and why: Edit and Delete on the detail screen, because Phases 3–4 own them.
 
-- <User-visible outcome>
-- <User-visible outcome>
+### Phase 2 — Dashboard LATER
 
-**Done when:** <checkable condition>.
+Covers US-5.
 
-Deliberately not built, and why: <thing>, because <later phase owns it>.
+- Dashboard tab with the total and a count per Employment Status, each opening its list
 
-### Phase 2 — <Name> LATER
+## Part two — Maintain the roster
 
-Paused <date>: <reason>. (Only when an Amend paused it. Removed when it becomes NEXT again.)
-Covers US-<N>.
+### Phase 3 — Add and edit Employees LATER
 
-- <One outcome>
+Covers US-6, US-7.
 
-### Phase 3 — <Name> LATER
+- Add form from "+" and from no-results
+- Edit from the detail screen, with the duplicate-name warning
 
-Reopens Phase <N>: <US-n changed, or what changes>. (Or `Supersedes Phase <N> convention: <old> → <new>, <reason>`, or `Reverts Phase <N> (<revert hash>)`. See project-workflow Amend.)
-Covers US-<N>.
+### Phase 4 — Delete Employees LATER
 
-- <One outcome>
+Covers US-8.
+
+- Delete with confirmation from the detail screen
+
+**Done when:** US-8 passes, and the CW-2 system spec (add → search → edit → dashboard → delete) passes.
+
+### Phase 5 — Export to Excel LATER
+
+Covers US-9.
+
+- Export all Employees to `.xlsx` through the share sheet

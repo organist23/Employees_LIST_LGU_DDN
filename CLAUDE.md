@@ -46,8 +46,8 @@ In addition to clearly communicating, it's important that we clearly communicate
 
 Fill in per project. `feature-workflow` reads these.
 
-- Trust boundaries (step 10 runs `/security-review` when a diff touches these): <auth, payments, file upload, ...>
-- UI test driver (step 8 committed specs): <Playwright / Maestro / none yet, added in Phase N>
-- Test command (fast unit and integration suite, runs every phase): <npm test / pytest / ...>
-- Full E2E command (step 8 decides when it runs): <npx playwright test / none / ...>
+- Trust boundaries (step 10 runs `/security-review` when a diff touches these): seed parsing of the source Excel files (US-1), file export through the share sheet (US-9). No auth, roles or network.
+- UI test driver (step 8 committed specs): Maestro driving the app in Expo Go on an Android emulator or a USB-connected phone, none yet, added in Phase 0
+- Test command (fast unit and integration suite, runs every phase): `npx jest` (jest-expo), none yet, added in Phase 0
+- Full E2E command (step 8 decides when it runs): `maestro test .maestro/`, none yet, added in Phase 0
 
