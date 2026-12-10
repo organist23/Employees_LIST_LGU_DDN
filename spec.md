@@ -141,13 +141,15 @@ Changed 2026-12-10: each Office row shows its full name and its Head of Office, 
 - [ ] A status with 0 Employees is hidden. It shows 0.
 
 ### US-6: Add an Employee
+Changed 2026-12-10: a new Office takes an optional full name and an abbreviation of letters and digits, and the Head of Office switch marks only this Employee.
 **As** the owner, **I want** to add a new Employee, **so that** new hires can be found.
 
 **Accepts when:**
 - [ ] The "+" button on Search and Offices, and "Add employee" on the no-results screen, open the add form.
 - [ ] The form has last name, first name, middle name, suffix, Office (picker), Employment Status (picker), and Head of Office (switch). Each field has a visible label.
 - [ ] Last name, first name, Office and Employment Status are required. A missing one shows an error under that field.
-- [ ] The Office picker lists all Offices, empty ones included, and can add a new Office by its abbreviation.
+- [ ] The Office picker lists all Offices, empty ones included, and can add a new Office: abbreviation required (letters and digits only, up to 10, saved uppercase), full name optional. A new Office stays in the picker with 0 Employees, and its full name shows wherever Office full names show.
+- [ ] The Head of Office switch marks only this Employee. Other Heads of Office of that Office keep their mark.
 - [ ] Typed names are saved in uppercase.
 - [ ] If the full name and Office match an existing Employee, a warning names that Employee and offers "Save anyway" or "Cancel". Cancel saves nothing.
 - [ ] Save shows a saving state, disables the button against double taps, and confirms with "Employee added". The new Employee appears in search, Offices and Dashboard at once.
@@ -156,9 +158,11 @@ Changed 2026-12-10: each Office row shows its full name and its Head of Office, 
 
 **Rejects when:**
 - [ ] A new Office duplicates an existing one, ignoring case and spaces.
+- [ ] A new Office abbreviation holds anything but letters and digits, or more than 10 characters.
 - [ ] Employment Status is set to anything outside the fixed list.
 
 ### US-7: Edit an Employee
+Changed 2026-12-10: moving a Head of Office to another Office turns the Head of Office switch off.
 **As** the owner, **I want** to correct an Employee's name, Office, Employment Status or Head of Office mark, **so that** the roster stays current.
 
 **Accepts when:**
@@ -166,6 +170,7 @@ Changed 2026-12-10: each Office row shows its full name and its Head of Office, 
 - [ ] The same validation, duplicate-name warning, saving state, double-tap guard and error handling as US-6 apply.
 - [ ] Save confirms with "Changes saved" and returns to the detail screen showing the new values. Search, Offices and Dashboard reflect them at once.
 - [ ] Leaving the form with unsaved changes asks "Discard changes?". Cancel stays on the form.
+- [ ] Changing a Head of Office's Office turns the Head of Office switch off and shows "Head of Office removed: moved to another Office". The switch can be turned back on before saving.
 
 **Rejects when:**
 - [ ] The duplicate-name warning fires for the Employee being edited against itself.

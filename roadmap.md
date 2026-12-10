@@ -47,12 +47,19 @@ Conventions later phases inherit: Employee count wording comes only from `employ
 
 ## Part two — Maintain the roster
 
-### Phase 3 — Add and edit Employees NEXT
+### Phase 3a — Add and edit Employees NEXT
 
-Covers US-6, US-7, US-10.
+Covers US-6, US-7.
 
-- Add form from "+" and from no-results
+- Add form from "+" and from no-results, with new Offices
 - Edit from the detail screen, with the duplicate-name warning
+
+Deliberately not built, and why: Set Head of Office from an Office (US-10), because Phase 3b owns it. Delete, because Phase 4 owns it, so checklist `ZZTEST` Employees stay on the phone until Phase 4's checklist deletes them first (owner decision 2026-12-10).
+
+### Phase 3b — Set the Head of Office LATER
+
+Covers US-10.
+
 - Set or change an Office's Head of Office from its Employee list
 
 ### Phase 4 — Delete Employees LATER
