@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import Search from '../src/app/index';
+import Search from '../src/app/(tabs)/index';
 import { EmployeesContext } from '../src/employees';
 import type { Employee } from '../src/types';
 

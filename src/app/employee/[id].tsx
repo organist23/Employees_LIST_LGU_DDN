@@ -1,23 +1,65 @@
 import { useLocalSearchParams } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import type { ReactNode } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { HeadTag } from '../../EmployeeRow';
 import { useEmployees } from '../../employees';
+import { officeName } from '../../offices';
 import { formatName } from '../../search';
 import { color, font, space } from '../../theme';
 
-// Placeholder: Phase 1 (US-3) replaces this with the full detail screen.
-export default function EmployeeDetail() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const employee = useEmployees().find((e) => String(e.id) === id);
+function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <View style={styles.screen}>
-      <Text style={styles.name}>{employee ? formatName(employee) : 'Employee not found'}</Text>
-      <Text style={styles.note}>Details coming soon</Text>
+    <View style={styles.field}>
+      <Text style={styles.label}>{label}</Text>
+      {children}
     </View>
   );
 }
 
+export default function EmployeeDetail() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const employee = useEmployees().find((e) => String(e.id) === id);
+  if (!employee) {
+    return (
+      <View style={styles.centered}>
+        <Text style={styles.empty}>Employee not found</Text>
+      </View>
+    );
+  }
+  const fullName = officeName(employee.office);
+  return (
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+      <View style={styles.card}>
+        <Text accessibilityRole="header" style={styles.name}>
+          {formatName(employee)}
+        </Text>
+        {employee.isHead && (
+          <View style={styles.tagRow}>
+            <HeadTag label={`Head of ${employee.office}`} />
+          </View>
+        )}
+        <Field label="Office">
+          <Text style={styles.value}>{employee.office}</Text>
+          {fullName !== '' && <Text style={styles.subValue}>{fullName}</Text>}
+        </Field>
+        <Field label="Employment Status">
+          <Text style={styles.value}>{employee.status}</Text>
+        </Field>
+      </View>
+    </ScrollView>
+  );
+}
+
 const styles = StyleSheet.create({
-  screen: { flex: 1, padding: space.md, gap: space.sm, backgroundColor: color.background },
+  screen: { flex: 1, backgroundColor: color.background },
+  content: { padding: space.md },
+  card: { gap: space.md, padding: space.lg, backgroundColor: color.card, borderRadius: 12, borderWidth: 1, borderColor: color.border },
   name: { fontFamily: font.bold, fontSize: 20, color: color.foreground },
-  note: { fontFamily: font.regular, fontSize: 16, color: color.mutedForeground },
+  tagRow: { flexDirection: 'row', marginTop: -space.sm },
+  field: { gap: space.xs },
+  label: { fontFamily: font.regular, fontSize: 14, color: color.mutedForeground },
+  value: { fontFamily: font.bold, fontSize: 16, color: color.foreground },
+  subValue: { fontFamily: font.regular, fontSize: 16, color: color.foreground },
+  centered: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: color.background },
+  empty: { fontFamily: font.regular, fontSize: 16, color: color.mutedForeground },
 });

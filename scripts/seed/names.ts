@@ -1,3 +1,4 @@
+import { OFFICE_NAMES } from '../../src/offices';
 export function cleanName(s: unknown): string {
   return String(s ?? '').replace(/\s+/g, ' ').trim().toUpperCase();
 }
@@ -22,11 +23,7 @@ const ALIASES: Record<string, string> = {
   'ACCOUNTING OFFICE': 'MACCO',
 };
 
-export const OFFICES = [
-  'MO', 'MTO', 'MPDO', 'MHO', 'LCR', 'MACCO', 'HRMO', 'PESO', 'TOURISM', 'MENRO', 'MASSO',
-  'MBO', 'SB', 'MCDO', 'LYDO', 'GSO', 'MAGRO', 'MSWDO', 'MDRRMO', 'MEO',
-  'DTI', 'DAR', 'DILG', 'COA', 'PNP', 'COMELEC',
-];
+export const OFFICES = Object.keys(OFFICE_NAMES);
 
 export function mapOffice(header: string): string | null {
   const key = cleanName(header).replace(/'/g, '');

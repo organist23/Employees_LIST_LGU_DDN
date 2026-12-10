@@ -1,7 +1,9 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 import RootLayout from '../src/app/_layout';
-import Search from '../src/app/index';
+import { screens } from './helpers/router';
+
+const routes = { _layout: RootLayout, ...screens };
 
 // Native boundary only: the SQLite engine and font loading. Everything above them is real.
 const rows = [
@@ -36,7 +38,7 @@ jest.mock('@expo-google-fonts/atkinson-hyperlegible', () => ({
 
 test('a failed roster read shows the error screen, and Retry loads the roster', async () => {
   mockDb.getAllAsync.mockRejectedValueOnce(new Error('disk I/O error')).mockResolvedValue(rows);
-  await renderRouter({ _layout: RootLayout, index: Search });
+  await renderRouter(routes);
   expect(await screen.findByText("Couldn't load employees")).toBeTruthy();
   await fireEvent.press(screen.getByText('Retry'));
   expect(await screen.findByLabelText('CRUZ, ALAN')).toBeTruthy();
@@ -44,6 +46,23 @@ test('a failed roster read shows the error screen, and Retry loads the roster', 
 
 test('the roster appears after loading', async () => {
   mockDb.getAllAsync.mockResolvedValue(rows);
-  await renderRouter({ _layout: RootLayout, index: Search });
+  await renderRouter(routes);
   expect(await screen.findByLabelText('CRUZ, ALAN')).toBeTruthy();
+});
+
+test('the Offices tab opens from the tab bar', async () => {
+  mockDb.getAllAsync.mockResolvedValue(rows);
+  await renderRouter(routes);
+  await fireEvent.press(await screen.findByLabelText(/^Offices, tab/));
+  expect(await screen.findByText('MTO')).toBeTruthy();
+  expect(screen.getByText("Municipal Treasurer's Office")).toBeTruthy();
+});
+
+test('CW-1: a seeded Employee is found by name and opened', async () => {
+  mockDb.getAllAsync.mockResolvedValue(rows);
+  await renderRouter(routes);
+  await fireEvent.changeText(await screen.findByLabelText('Search employees'), 'cruz');
+  await fireEvent.press(screen.getByLabelText('CRUZ, ALAN'));
+  expect(await screen.findByText("Municipal Treasurer's Office")).toBeTruthy();
+  expect(screen.getByText('Employment Status')).toBeTruthy();
 });
