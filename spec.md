@@ -194,6 +194,22 @@ Changed 2026-12-10: each Office row shows its full name and its Head of Office, 
 **Rejects when:**
 - [ ] Export fails silently. A failure shows an error message.
 
+### US-10: Set the Head of Office
+**As** the owner, **I want** to choose who heads an Office from that Office's Employee list, **so that** every Office shows who is in charge.
+
+**Accepts when:**
+- [ ] An Office's Employee list shows a "Set Head of Office" button at the top when the Office has no Head of Office, and "Change Head of Office" when it has one.
+- [ ] The button opens a list of that Office's Employees only, A–Z.
+- [ ] Choosing an Employee asks "Make <FULL NAME> Head of <Office>?" with "Confirm" and "Cancel".
+- [ ] Confirm gives the chosen Employee the Head of Office mark, removes it from the Office's previous Head of Office (who stays in the roster), and confirms with "Head of Office updated". Search, Offices and the detail screen reflect it at once.
+- [ ] The chosen Employee's Employment Status stays unchanged.
+- [ ] A failed save shows "Couldn't save. Try again." and changes nothing.
+
+**Rejects when:**
+- [ ] Cancel changes anything.
+- [ ] A double tap on Confirm saves more than once or shows an error.
+- [ ] An Employee from another Office can be chosen.
+
 ## Critical workflows
 - CW-1: Find an Employee: US-1 → US-2 → US-3
 - CW-2: Maintain the roster: US-6 → US-2 → US-7 → US-5 → US-8

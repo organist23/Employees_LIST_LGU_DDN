@@ -39,10 +39,11 @@ Covers US-5.
 
 ### Phase 3 — Add and edit Employees LATER
 
-Covers US-6, US-7.
+Covers US-6, US-7, US-10.
 
 - Add form from "+" and from no-results
 - Edit from the detail screen, with the duplicate-name warning
+- Set or change an Office's Head of Office from its Employee list
 
 ### Phase 4 — Delete Employees LATER
 
