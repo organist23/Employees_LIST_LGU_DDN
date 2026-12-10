@@ -20,6 +20,7 @@ test('every Office has its full name from the spec', () => {
   expect(OFFICE_NAMES.MASSO).toBe("Municipal Assessor's Office");
   expect(officeName('MDRRMO')).toBe('Municipal Disaster Risk Reduction and Management Office');
   expect(officeName('XYZ')).toBe('');
+  expect(officeName('constructor')).toBe('');
 });
 
 test('lists only Offices that have Employees, A–Z, with counts and Heads of Office', () => {

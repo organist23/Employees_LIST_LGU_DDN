@@ -30,7 +30,7 @@ export const OFFICE_NAMES: Record<string, string> = {
   COMELEC: 'Commission on Elections',
 };
 
-export const officeName = (office: string) => OFFICE_NAMES[office] ?? '';
+export const officeName = (office: string) => (Object.hasOwn(OFFICE_NAMES, office) ? OFFICE_NAMES[office] : '');
 
 export type OfficeSummary = { office: string; fullName: string; count: number; heads: Employee[] };
 
