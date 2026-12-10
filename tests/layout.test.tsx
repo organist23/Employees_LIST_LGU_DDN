@@ -66,3 +66,10 @@ test('CW-1: a seeded Employee is found by name and opened', async () => {
   expect(await screen.findByText("Municipal Treasurer's Office")).toBeTruthy();
   expect(screen.getByText('Employment Status')).toBeTruthy();
 });
+
+test('the Dashboard tab opens from the tab bar', async () => {
+  mockDb.getAllAsync.mockResolvedValue(rows);
+  await renderRouter(routes);
+  await fireEvent.press(await screen.findByLabelText(/^Dashboard, tab/));
+  expect(await screen.findByLabelText('1 Employee in total')).toBeTruthy();
+});

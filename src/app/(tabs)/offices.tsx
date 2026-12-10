@@ -5,10 +5,11 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useEmployees } from '../../employees';
 import { officeSummaries, type OfficeSummary } from '../../offices';
 import { formatName } from '../../search';
+import { employeeCount } from '../../status';
 import { color, font, space } from '../../theme';
 
 const OfficeRow = memo(function OfficeRow({ o }: { o: OfficeSummary }) {
-  const count = `${o.count} ${o.count === 1 ? 'Employee' : 'Employees'}`;
+  const count = employeeCount(o.count);
   const head = o.heads.length ? `Head: ${o.heads.map(formatName).join(', ')}` : 'No Head of Office';
   return (
     <Pressable
