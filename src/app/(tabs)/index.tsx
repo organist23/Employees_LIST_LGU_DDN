@@ -1,7 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { AddButton, FAB_CLEARANCE } from '../../AddButton';
 import { EmployeeRow } from '../../EmployeeRow';
 import { useEmployees } from '../../employees';
 import { searchEmployees } from '../../search';
@@ -43,8 +45,17 @@ export default function Search() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         ItemSeparatorComponent={() => <View style={styles.separator} />}
-        ListEmptyComponent={<Text style={styles.empty}>{`No employee found for “${query.trim()}”`}</Text>}
+        contentContainerStyle={{ paddingBottom: FAB_CLEARANCE }}
+        ListEmptyComponent={
+          <View style={styles.emptyBox}>
+            <Text style={styles.empty}>{`No employee found for “${query.trim()}”`}</Text>
+            <Pressable accessibilityRole="button" onPress={() => router.push('/employee-form')} style={({ pressed }) => [styles.addButton, pressed && { opacity: 0.85 }]}>
+              <Text style={styles.addText}>Add employee</Text>
+            </Pressable>
+          </View>
+        }
       />
+      <AddButton />
     </SafeAreaView>
   );
 }
@@ -66,5 +77,8 @@ const styles = StyleSheet.create({
   input: { flex: 1, height: '100%', fontFamily: font.regular, fontSize: 16, color: color.foreground },
   clear: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: -space.sm },
   separator: { height: 1, backgroundColor: color.border },
-  empty: { padding: space.lg, textAlign: 'center', fontFamily: font.regular, fontSize: 16, color: color.mutedForeground },
+  emptyBox: { padding: space.lg, gap: space.md, alignItems: 'center' },
+  empty: { textAlign: 'center', fontFamily: font.regular, fontSize: 16, color: color.mutedForeground },
+  addButton: { minHeight: 48, paddingHorizontal: space.lg, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: color.accent },
+  addText: { fontFamily: font.bold, fontSize: 16, color: color.onPrimary },
 });

@@ -5,6 +5,7 @@ import Search from '../../src/app/(tabs)/index';
 import Dashboard from '../../src/app/(tabs)/dashboard';
 import Offices from '../../src/app/(tabs)/offices';
 import EmployeeDetail from '../../src/app/employee/[id]';
+import EmployeeFormScreen from '../../src/app/employee-form';
 import OfficeScreen from '../../src/app/office/[office]';
 import StatusScreen from '../../src/app/status/[status]';
 import { RosterContext } from '../../src/employees';
@@ -23,6 +24,7 @@ export const screens = {
   'office/[office]': OfficeScreen,
   'status/[status]': StatusScreen,
   'employee/[id]': EmployeeDetail,
+  'employee-form': EmployeeFormScreen,
 };
 
 export const rosterValue = (employees: Employee[]) => ({ employees, officeNames: OFFICE_NAMES, refresh: async () => {} });
