@@ -18,18 +18,22 @@ Deliberately not built, and why: tapping a result opens only a placeholder scree
 
 Conventions later phases inherit: screens live in `src/app/` (SDK 58 Expo Router); colors, spacing and fonts come only from `src/theme.ts`; screens read the roster through `useEmployees()`, so a write must refresh that list; Jest seams are `tests/helpers/sqlite.ts` (real SQLite in Node) and `expo-router/testing-library` with only expo-sqlite and fonts mocked; RNTL v14 `render` and `fireEvent` are awaited; E2E is the owner's phone checklist with no real names in committed files; never run the dev server with `--tunnel`.
 
-### Phase 1 — Employee detail and Offices NEXT
+### Phase 1 — Employee detail and Offices ✅ DONE (merged `5368eb4`, 2026-12-10)
 
 Covers US-3, US-4.
 
 - Tapping a result opens the Employee's details
 - Offices tab lists Offices with full name, count and Head of Office, and each Office's Employees
 
-**Done when:** US-3 and US-4 pass, and the CW-1 system spec (seed → search → detail) passes.
+**Done when:** US-3 and US-4 pass, and the CW-1 system spec (seed → search → detail) passes. — **Verified** 2026-12-10. Results: `docs/test-results/PHASE-1-TEST-RESULTS.md`.
+
+Shipped as `src/offices.ts` (`OFFICE_NAMES`, `officeName`, `officeSummaries`, `officeMembers`), `src/EmployeeRow.tsx` (`EmployeeRow`, `HeadTag`), `src/app/(tabs)/_layout.tsx` (`TabsLayout`), `src/app/(tabs)/index.tsx` (`Search`, moved from `src/app/index.tsx`), `src/app/(tabs)/offices.tsx` (`Offices`), `src/app/office/[office].tsx` (`OfficeScreen`), `src/app/employee/[id].tsx` (`EmployeeDetail`), `src/app/_layout.tsx` (`RootLayout`), `scripts/seed/names.ts` (`OFFICES` now from `OFFICE_NAMES`). Tables: none changed.
 
 Deliberately not built, and why: Edit and Delete on the detail screen, because Phases 3–4 own them.
 
-### Phase 2 — Dashboard LATER
+Conventions later phases inherit: tabs live in `src/app/(tabs)/` and pushed screens at the `src/app/` root, so a new tab adds one `Tabs.Screen` in `(tabs)/_layout.tsx`; Office full names come only from `officeName()`; Employee rows reuse `EmployeeRow` and the Head mark reuses `HeadTag`; screen tests drive the real router through `renderApp` and the shared `screens` map in `tests/helpers/router.tsx`, so a new screen is added there once.
+
+### Phase 2 — Dashboard NEXT
 
 Covers US-5.
 
