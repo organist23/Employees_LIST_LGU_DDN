@@ -15,13 +15,20 @@ export function normalize(s: string): string {
   return fold(s).replace(/\s+/g, ' ').trim();
 }
 
+// Folding every name on every keystroke measured ~6 ms per search on this PC under load; fold each Employee once.
+const cache = new WeakMap<Employee, { name: string; hay: string }>();
+function folded(e: Employee) {
+  let v = cache.get(e);
+  if (!v) cache.set(e, (v = { name: formatName(e), hay: fold(formatName(e)) }));
+  return v;
+}
+
 export function searchEmployees(all: Employee[], query: string): Match[] {
   const words = normalize(query).split(' ').filter(Boolean);
   if (words.length === 0) return all.map((employee) => ({ employee, ranges: [] }));
   const matches: Match[] = [];
   for (const employee of all) {
-    const name = formatName(employee);
-    const hay = fold(name);
+    const { name, hay } = folded(employee);
     const ranges: [number, number][] = [];
     for (const w of words) {
       const at = hay.indexOf(w);

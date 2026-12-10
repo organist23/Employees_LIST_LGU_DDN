@@ -2,9 +2,9 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import { STATUSES, type Employee, type SeedEmployee } from './types';
 
 export type Db = Pick<SQLiteDatabase, 'execAsync' | 'withTransactionAsync'> & {
-  runAsync(sql: string, params?: (string | number)[]): Promise<unknown>;
-  getAllAsync<T>(sql: string, params?: (string | number)[]): Promise<T[]>;
-  getFirstAsync<T>(sql: string, params?: (string | number)[]): Promise<T | null>;
+  runAsync(sql: string, params: (string | number)[]): Promise<unknown>;
+  getAllAsync<T>(sql: string, params: (string | number)[]): Promise<T[]>;
+  getFirstAsync<T>(sql: string, params: (string | number)[]): Promise<T | null>;
 };
 
 export async function migrate(db: Db): Promise<void> {
@@ -25,7 +25,7 @@ export async function migrate(db: Db): Promise<void> {
 
 // Runs once per install: the meta flag outlives deleting every Employee, and a failed seed rolls back with it.
 export async function seedIfEmpty(db: Db, seed: SeedEmployee[]): Promise<boolean> {
-  if (await db.getFirstAsync("SELECT 1 FROM meta WHERE key = 'seeded'")) return false;
+  if (await db.getFirstAsync("SELECT 1 FROM meta WHERE key = 'seeded'", [])) return false;
   await db.withTransactionAsync(async () => {
     for (const e of seed) {
       await db.runAsync(
@@ -33,7 +33,7 @@ export async function seedIfEmpty(db: Db, seed: SeedEmployee[]): Promise<boolean
         [e.lastName, e.firstName, e.middleName, e.suffix, e.office, e.status, e.isHead ? 1 : 0],
       );
     }
-    await db.runAsync("INSERT INTO meta (key, value) VALUES ('seeded', '1')");
+    await db.runAsync("INSERT INTO meta (key, value) VALUES ('seeded', '1')", []);
   });
   return true;
 }
@@ -44,7 +44,7 @@ type Row = {
 };
 
 export async function listEmployees(db: Db): Promise<Employee[]> {
-  const rows = await db.getAllAsync<Row>('SELECT * FROM employees ORDER BY last_name, first_name, middle_name');
+  const rows = await db.getAllAsync<Row>('SELECT * FROM employees ORDER BY last_name, first_name, middle_name', []);
   return rows.map((r) => ({
     id: r.id,
     lastName: r.last_name,

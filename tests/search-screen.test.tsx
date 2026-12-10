@@ -1,0 +1,62 @@
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import Search from '../src/app/index';
+import { EmployeesContext } from '../src/employees';
+import type { Employee } from '../src/types';
+
+const emp = (id: number, lastName: string, firstName: string, extra: Partial<Employee> = {}): Employee => ({
+  id, lastName, firstName, middleName: '', suffix: '', office: 'MO', status: 'Job Order', isHead: false, ...extra,
+});
+const list = [
+  emp(1, 'CRUZ', 'ALAN', { office: 'MTO', status: 'Permanent', isHead: true }),
+  emp(2, 'DELA CRUZ', 'JUAN', { middleName: 'SANTOS' }),
+  emp(3, 'REYES', 'ANA'),
+];
+
+async function renderSearch() {
+  await render(
+    <EmployeesContext.Provider value={list}>
+      <Search />
+    </EmployeesContext.Provider>,
+  );
+}
+
+test('lists every Employee A–Z with Office and Employment Status before typing', async () => {
+  await renderSearch();
+  expect(screen.getAllByTestId('employee-name').map((n) => n.props.accessibilityLabel)).toEqual([
+    'CRUZ, ALAN', 'DELA CRUZ, JUAN SANTOS', 'REYES, ANA',
+  ]);
+  expect(screen.getByText('MTO · Permanent')).toBeTruthy();
+});
+
+test('typing narrows the list without pressing Enter', async () => {
+  await renderSearch();
+  await fireEvent.changeText(screen.getByLabelText('Search employees'), 'juan');
+  expect(screen.getAllByTestId('employee-name').map((n) => n.props.accessibilityLabel)).toEqual(['DELA CRUZ, JUAN SANTOS']);
+});
+
+test('no match shows the no-results message', async () => {
+  await renderSearch();
+  await fireEvent.changeText(screen.getByLabelText('Search employees'), 'zzz');
+  expect(screen.getByText('No employee found for “zzz”')).toBeTruthy();
+  expect(screen.queryAllByTestId('employee-name')).toHaveLength(0);
+});
+
+test('clear search empties the box and lists everyone again', async () => {
+  await renderSearch();
+  const box = screen.getByLabelText('Search employees');
+  expect(screen.queryByLabelText('Clear search')).toBeNull();
+  await fireEvent.changeText(box, 'juan');
+  await fireEvent.press(screen.getByLabelText('Clear search'));
+  expect(screen.getByLabelText('Search employees').props.value).toBe('');
+  expect(screen.getAllByTestId('employee-name')).toHaveLength(3);
+});
+
+test('a Head of Office shows the Head tag', async () => {
+  await renderSearch();
+  expect(screen.getAllByText('Head')).toHaveLength(1);
+});
+
+test('the search box is focused on open', async () => {
+  await renderSearch();
+  expect(screen.getByLabelText('Search employees').props.autoFocus).toBe(true);
+});
