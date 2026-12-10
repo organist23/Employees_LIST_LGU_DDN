@@ -10,7 +10,7 @@ const NOT_A_HEADER = /RECEIV|^NO\.?$|LAST NAME|FIRST NAME|MIDDLE NAME|\b20\d\d\b
 
 const text = (c: Cell) => {
   const v = c.value as any;
-  return cleanName(v && typeof v === 'object' ? (v.result ?? v.richText?.map((t: any) => t.text).join('') ?? '') : v);
+  return cleanName(v && typeof v === 'object' ? (v.result ?? v.text ?? v.richText?.map((t: any) => t.text).join('') ?? '') : v);
 };
 
 // A counter column holds a number, a numeric text, or a formula (fixtures lose formula results).
@@ -29,12 +29,15 @@ function walk(
   const employees: SeedEmployee[] = [];
   const problems: SeedProblem[] = [];
   let office: string | null = null;
+  let done = false;
   ws.eachRow((row, n) => {
+    if (done) return;
     const cells = [1, 2, 3, 4, 5].map((i) => text(row.getCell(i)));
     const report = (reason: string) => problems.push({ source, row: n, reason, cells });
     if (isCounter(row.getCell(1)) || isCounter(row.getCell(2))) {
       if (!office) return report('no office');
       const e = toEmployee(row);
+      if (!e.last && !e.first && !e.middle) return report('no name');
       const last = splitSuffix(e.last);
       const middle = splitSuffix(e.middle);
       employees.push({
@@ -51,6 +54,7 @@ function walk(
       return;
     }
     const header = cells[2] || cells[0];
+    if (/^HEAD OF OFFICES/.test(header)) return void (done = true); // color legend: end of the roster
     if (!header || NOT_A_HEADER.test(header)) return;
     office = mapOffice(header);
     if (!office) report('unknown header');

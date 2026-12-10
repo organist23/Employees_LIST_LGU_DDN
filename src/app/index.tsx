@@ -10,8 +10,9 @@ import { color, font, space } from '../theme';
 function Highlighted({ name, ranges }: { name: string; ranges: Match['ranges'] }) {
   const parts: { text: string; hit: boolean }[] = [];
   let at = 0;
-  for (const [start, end] of ranges) {
-    if (start < at) continue; // overlapping word matches
+  for (const [from, end] of ranges) {
+    const start = Math.max(from, at); // overlapping word matches
+    if (start >= end) continue;
     if (start > at) parts.push({ text: name.slice(at, start), hit: false });
     parts.push({ text: name.slice(start, end), hit: true });
     at = end;

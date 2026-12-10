@@ -1,8 +1,8 @@
-import type { Employee } from './types';
+import type { Employee, SeedEmployee } from './types';
 
 export type Match = { employee: Employee; ranges: [number, number][] };
 
-export function formatName(e: Employee): string {
+export function formatName(e: SeedEmployee): string {
   return `${e.lastName}, ${[e.firstName, e.middleName, e.suffix].filter(Boolean).join(' ')}`;
 }
 
@@ -11,7 +11,7 @@ function fold(s: string): string {
   return Array.from(s, (c) => c.normalize('NFD')[0].toLowerCase()).join(''); // Ñ → n
 }
 
-export function normalize(s: string): string {
+function normalize(s: string): string {
   return fold(s).replace(/\s+/g, ' ').trim();
 }
 

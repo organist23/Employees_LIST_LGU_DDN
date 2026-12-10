@@ -56,6 +56,14 @@ test('a Head of Office shows the Head tag', async () => {
   expect(screen.getAllByText('Head')).toHaveLength(1);
 });
 
+test('overlapping matches are highlighted to the end of both words', async () => {
+  await renderSearch();
+  await fireEvent.changeText(screen.getByLabelText('Search employees'), 'cru ruz');
+  const name = screen.getAllByTestId('employee-name')[0];
+  const highlighted = name.props.children.filter((c: any) => c.props.style).map((c: any) => c.props.children).join('');
+  expect(highlighted).toBe('CRUZ');
+});
+
 test('the search box is focused on open', async () => {
   await renderSearch();
   expect(screen.getByLabelText('Search employees').props.autoFocus).toBe(true);

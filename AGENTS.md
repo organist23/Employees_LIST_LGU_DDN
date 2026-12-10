@@ -1,3 +1,7 @@
+## This project
+
+The roster is not in git (real names). Before `npx expo start`, put the two receiving workbooks in `sample_data/` and run `npm run seed`. Without it the app starts with an empty roster. Run the dev server only on a trusted network, never with `--tunnel` (see `.claude/skills/e2e-testing/SKILL.md`).
+
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
 ## Expo has changed — do not trust your training data

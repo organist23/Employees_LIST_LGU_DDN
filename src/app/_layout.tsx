@@ -23,12 +23,12 @@ function Loading() {
   );
 }
 
-function Roster() {
+function Roster({ onError }: { onError: (e: Error) => void }) {
   const db = useSQLiteContext();
   const [employees, setEmployees] = useState<Employee[] | null>(null);
   useEffect(() => {
-    listEmployees(db).then(setEmployees);
-  }, [db]);
+    listEmployees(db).then(setEmployees, onError);
+  }, [db, onError]);
   if (!employees) return <Loading />;
   return (
     <EmployeesContext.Provider value={employees}>
@@ -81,7 +81,7 @@ export default function RootLayout() {
         }}
         onError={setError}
       >
-        <Roster />
+        <Roster onError={setError} />
       </SQLiteProvider>
     );
   }

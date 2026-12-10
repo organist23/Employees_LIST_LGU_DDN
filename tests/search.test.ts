@@ -53,6 +53,11 @@ test('matched characters are reported as ranges of the full name', () => {
   expect(searchEmployees(all, 'pena')[0].ranges).toEqual([[0, 4]]);
 });
 
+test('a character that lowercases to two characters does not shift the highlight', () => {
+  const dotted = emp('İLAGAN', 'JUAN');
+  expect(searchEmployees([dotted], 'juan')[0].ranges).toEqual([[8, 12]]);
+});
+
 test('searching about 410 Employees takes well under 5 ms per keystroke in Node', () => {
   const words = ['ALPHA', 'BRAVO', 'CHARLIE', 'DELTA', 'ECHO', 'FOXTROT', 'GOLF', 'HOTEL'];
   const big = Array.from({ length: 412 }, (_, i) =>

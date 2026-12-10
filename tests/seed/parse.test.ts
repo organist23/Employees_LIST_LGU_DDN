@@ -47,6 +47,18 @@ describe('JO receiving', () => {
     const { employees } = await parseJoReceiving(await sheet('jo-receiving.xlsx'));
     expect(JSON.stringify(employees)).not.toMatch(/90\d|91\d|92\d|999/);
   });
+
+  test('a numbered row with no names is reported, not imported', async () => {
+    const { employees, problems } = await parseJoReceiving(await sheet('jo-receiving.xlsx'));
+    expect(employees.filter((e) => e.office === 'MPDO')).toHaveLength(1);
+    expect(employees.some((e) => !e.lastName && !e.firstName)).toBe(false);
+    expect(problems).toEqual(expect.arrayContaining([expect.objectContaining({ row: 31, reason: 'no name' })]));
+  });
+
+  test('a name stored as a link is still read', async () => {
+    const { employees } = await parseJoReceiving(await sheet('jo-receiving.xlsx'));
+    expect(employees[4]).toMatchObject({ firstName: 'ALPHABRAVO', lastName: 'HYPERLINKED' });
+  });
 });
 
 describe('Permanent/Casual receiving', () => {
@@ -87,5 +99,6 @@ describe('Permanent/Casual receiving', () => {
     const { employees, problems } = await parsePermCasual(await sheet('perm-casual.xlsx'));
     expect(employees.some((e) => /PERMANENT|CASUAL|HEAD OF/.test(e.lastName))).toBe(false);
     expect(problems.some((p) => p.row >= 194)).toBe(false);
+    expect(employees.some((e) => e.lastName === 'AFTERLEGEND')).toBe(false);
   });
 });

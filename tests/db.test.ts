@@ -45,6 +45,13 @@ test('does not re-seed after every Employee is deleted', async () => {
   expect(await listEmployees(db)).toHaveLength(0);
 });
 
+test('an empty seed loads nothing and does not block a later seed', async () => {
+  const db = await fresh();
+  expect(await seedIfEmpty(db, [])).toBe(false);
+  expect(await seedIfEmpty(db, three)).toBe(true);
+  expect(await listEmployees(db)).toHaveLength(3);
+});
+
 test('a failed seed leaves nothing behind', async () => {
   const db = await fresh();
   const bad = [...three.slice(0, 2), emp('BAD', 'ROW', { status: 'Bogus' as any })];

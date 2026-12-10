@@ -35,7 +35,7 @@
     "test": "jest",
     "typecheck": "tsc --noEmit",
     "seed": "tsx scripts/seed/build.ts",
-    "prepare": "husky"
+    "prepare": "node scripts/seed/placeholder.mjs && husky"
   },
   "private": true,
   "jest": {

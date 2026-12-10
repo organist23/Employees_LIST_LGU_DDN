@@ -25,7 +25,8 @@ export async function migrate(db: Db): Promise<void> {
 
 // Runs once per install: the meta flag outlives deleting every Employee, and a failed seed rolls back with it.
 export async function seedIfEmpty(db: Db, seed: SeedEmployee[]): Promise<boolean> {
-  if (await db.getFirstAsync("SELECT 1 FROM meta WHERE key = 'seeded'", [])) return false;
+  // An empty seed (fresh clone before `npm run seed`) must not mark the install as seeded.
+  if (seed.length === 0 || (await db.getFirstAsync("SELECT 1 FROM meta WHERE key = 'seeded'", []))) return false;
   await db.withTransactionAsync(async () => {
     for (const e of seed) {
       await db.runAsync(

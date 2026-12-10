@@ -42,6 +42,8 @@ async function main() {
   joWs.getRow(33).values = ['1', null, 'ROMEO', 'S', 'TANGO', 999];
   joWs.getRow(6).getCell(5).value = 'PEÑA';
   joWs.getRow(7).getCell(4).value = null; // empty middle name
+  joWs.getRow(31).values = ['2', null, null, null, null, 931]; // numbered row with no names, under MPDO
+  joWs.getRow(9).getCell(5).value = { text: 'HYPERLINKED', hyperlink: 'mailto:x@example.com' };
   Object.assign(jo, { creator: 'fixture', lastModifiedBy: 'fixture', company: '', manager: '' });
   await jo.xlsx.writeFile('tests/fixtures/jo-receiving.xlsx');
 
@@ -56,6 +58,9 @@ async function main() {
   keepOnly(pcWs, (i) => i <= 30 || (legend > 0 && i >= legend), [3, 4, 5]);
   // Planted: one row with a fill outside the legend.
   pcWs.getRow(8).eachCell((c) => (c.fill = { type: 'pattern', pattern: 'solid', fgColor: { theme: 8 } }));
+  // Planted: a numbered row after the legend, which must not be imported.
+  pcWs.getRow(legend + 5).values = ['1', null, 'AFTERLEGEND', 'ROW', 'X', 999];
+  pcWs.getRow(legend + 5).getCell(3).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFF00' } };
   Object.assign(pc, { creator: 'fixture', lastModifiedBy: 'fixture', company: '', manager: '' });
   await pc.xlsx.writeFile('tests/fixtures/perm-casual.xlsx');
   console.log('fixtures written; PC legend at row', legend);

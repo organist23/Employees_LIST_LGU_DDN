@@ -2,6 +2,7 @@
 import ExcelJS from 'exceljs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { STATUSES, type SeedEmployee } from '../../src/types';
+import { formatName } from '../../src/search';
 import { parseJoReceiving, parsePermCasual, type SeedProblem } from './parse';
 
 async function sheet(file: string, name?: string) {
@@ -12,7 +13,7 @@ async function sheet(file: string, name?: string) {
   return ws;
 }
 
-const fullName = (e: SeedEmployee) => `${e.lastName}, ${[e.firstName, e.middleName, e.suffix].filter(Boolean).join(' ')}`;
+const cell = (s: string) => s.replace(/\|/g, '\\|'); // keep Markdown tables intact
 
 async function main() {
   const jo = parseJoReceiving(await sheet('sample_data/JO  RECEIVING.xlsx'));
@@ -51,7 +52,7 @@ async function main() {
     '|---|---|---|',
     ...employees
       .filter((e) => e.status === 'Needs Review')
-      .map((e) => `| ${fullName(e)} | ${e.office} | ${e.isHead ? 'Head of Office color' : 'color not in the legend'} |`),
+      .map((e) => `| ${cell(formatName(e))} | ${e.office} | ${e.isHead ? 'Head of Office color' : 'color not in the legend'} |`),
     '',
     `## Rows to check (${problems.length})`,
     '',
@@ -59,7 +60,7 @@ async function main() {
   for (const reason of [...new Set(problems.map((p) => p.reason))]) {
     const ps = problems.filter((p) => p.reason === reason);
     lines.push(`### ${reason} (${ps.length})`, '', '| File | Row | Cells A–E |', '|---|---:|---|');
-    for (const p of ps) lines.push(`| ${p.source === 'JO' ? 'JO' : 'Permanent/Casual'} | ${p.row} | ${p.cells.filter(Boolean).join(' · ')} |`);
+    for (const p of ps) lines.push(`| ${p.source === 'JO' ? 'JO' : 'Permanent/Casual'} | ${p.row} | ${cell(p.cells.filter(Boolean).join(' · '))} |`);
     lines.push('');
   }
   writeFileSync('docs/seed-report.md', lines.join('\n'));

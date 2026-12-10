@@ -34,7 +34,9 @@ The owner's Expo Go holds the real roster and every edit since the seed.
 
 1. `npm run seed` builds the git-ignored `assets/seed/employees.json`.
 2. `npx expo start`, then the owner scans the QR code in Expo Go. The phone and
-   PC must be on the same Wi-Fi. If not, `npx expo start --tunnel`.
+   PC must be on the same trusted Wi-Fi (home network or the phone's own hotspot).
+   **Never `--tunnel`, and never on shared office Wi-Fi:** the dev server sends the whole
+   roster, with no login, to anyone who can reach it. Stop the server (`Ctrl+C`) when done.
 3. First launch seeds the database. Later launches never re-seed.
 
 ## Writing the checklist (Claude)
@@ -70,7 +72,8 @@ Write it at the top of `docs/test-results/PHASE-<N>-TEST-RESULTS.md`:
 
 | Symptom | Cause |
 |---|---|
-| Expo Go shows `Unable to connect` | phone and PC on different networks. Use `--tunnel` |
+| Expo Go shows `Unable to connect` | phone and PC on different networks, or the QR code shows a `172.` address. Join both to the same trusted Wi-Fi and run `npx expo start --lan`. Never `--tunnel` |
+| Phone still shows an old screen after a code change | Expo Go kept the old bundle in memory. Close Expo Go fully, rescan, or press `r` in the server terminal |
 | The roster appears twice or edits vanish | someone cleared Expo Go data or the seed guard broke. Stop and report |
 | A real name in a commit | a name was written into the results file or a screenshot was added. Use positions and counts instead |
 | `ZZTEST` Employees left on the phone | a checklist missed its delete line. Search `zztest` and delete them |
