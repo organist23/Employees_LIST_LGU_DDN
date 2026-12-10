@@ -1,4 +1,4 @@
-import { OFFICE_NAMES, officeMembers, officeName, officeSummaries } from '../src/offices';
+import { allOffices, OFFICE_NAMES, officeMembers, officeName, officeSummaries } from '../src/offices';
 import type { Employee } from '../src/types';
 
 const emp = (id: number, lastName: string, office: string, isHead = false): Employee => ({
@@ -44,4 +44,18 @@ test("an Office's Employees list Heads of Office first, then the rest A–Z", ()
 
 test('an Office with no Employees has an empty list', () => {
   expect(officeMembers(roster, 'SB')).toEqual([]);
+});
+
+test('an added Office has its full name when the names include it', () => {
+  const names = { ...OFFICE_NAMES, NEWOFC: 'New Office' };
+  expect(officeName('NEWOFC', names)).toBe('New Office');
+  expect(officeSummaries([emp(9, 'HOTEL', 'NEWOFC')], names)[0].fullName).toBe('New Office');
+});
+
+test('the Office picker lists every named Office, empty ones included, plus Offices in use, A–Z', () => {
+  const list = allOffices([emp(9, 'HOTEL', 'XYZ')], { ...OFFICE_NAMES, NEWOFC: '' });
+  expect(list).toHaveLength(28);
+  expect(list).toContain('NEWOFC');
+  expect(list).toContain('XYZ');
+  expect(list).toEqual([...list].sort());
 });

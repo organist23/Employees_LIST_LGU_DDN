@@ -2,7 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { HeadTag } from '../../EmployeeRow';
-import { useEmployees } from '../../employees';
+import { useEmployees, useOfficeNames } from '../../employees';
 import { officeName } from '../../offices';
 import { formatName } from '../../search';
 import { color, font, space } from '../../theme';
@@ -19,6 +19,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 export default function EmployeeDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const employee = useEmployees().find((e) => String(e.id) === id);
+  const names = useOfficeNames();
   if (!employee) {
     return (
       <View style={styles.centered}>
@@ -26,7 +27,7 @@ export default function EmployeeDetail() {
       </View>
     );
   }
-  const fullName = officeName(employee.office);
+  const fullName = officeName(employee.office, names);
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <View style={styles.card}>

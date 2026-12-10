@@ -2,7 +2,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { EmployeeRow } from '../../EmployeeRow';
-import { useEmployees } from '../../employees';
+import { useEmployees, useOfficeNames } from '../../employees';
 import { officeMembers, officeName } from '../../offices';
 import { color, font, space } from '../../theme';
 
@@ -10,7 +10,7 @@ export default function OfficeScreen() {
   const { office } = useLocalSearchParams<{ office: string }>();
   const employees = useEmployees();
   const members = useMemo(() => officeMembers(employees, office), [employees, office]);
-  const fullName = officeName(office);
+  const fullName = officeName(office, useOfficeNames());
   return (
     <>
       <Stack.Screen options={{ title: office }} />

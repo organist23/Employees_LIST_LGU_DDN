@@ -2,13 +2,14 @@ import { AtkinsonHyperlegible_400Regular, AtkinsonHyperlegible_700Bold, useFonts
 import { Stack } from 'expo-router';
 import { SQLiteProvider, useSQLiteContext } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import seed from '../../assets/seed/employees.json';
-import { listEmployees, migrate, seedIfEmpty } from '../db';
-import { EmployeesContext } from '../employees';
+import { listEmployees, listOffices, migrate, seedIfEmpty } from '../db';
+import { RosterContext, type RosterValue } from '../employees';
+import { OFFICE_NAMES } from '../offices';
 import { color, font, space } from '../theme';
-import type { Employee, SeedEmployee } from '../types';
+import type { SeedEmployee } from '../types';
 
 function Centered({ children }: { children: ReactNode }) {
   return <View style={styles.centered}>{children}</View>;
@@ -25,13 +26,20 @@ function Loading() {
 
 function Roster({ onError }: { onError: (e: Error) => void }) {
   const db = useSQLiteContext();
-  const [employees, setEmployees] = useState<Employee[] | null>(null);
+  const [roster, setRoster] = useState<Omit<RosterValue, 'refresh'> | null>(null);
+  const refresh = useCallback(async () => {
+    const [employees, added] = await Promise.all([listEmployees(db), listOffices(db)]);
+    const officeNames = { ...OFFICE_NAMES };
+    for (const o of added) officeNames[o.abbr] = o.fullName;
+    setRoster({ employees, officeNames });
+  }, [db]);
   useEffect(() => {
-    listEmployees(db).then(setEmployees, onError);
-  }, [db, onError]);
-  if (!employees) return <Loading />;
+    refresh().catch(onError);
+  }, [refresh, onError]);
+  const value = useMemo(() => roster && { ...roster, refresh }, [roster, refresh]);
+  if (!value) return <Loading />;
   return (
-    <EmployeesContext.Provider value={employees}>
+    <RosterContext.Provider value={value}>
       <Stack
         screenOptions={{
           headerTintColor: color.primary,
@@ -42,7 +50,7 @@ function Roster({ onError }: { onError: (e: Error) => void }) {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="employee/[id]" options={{ title: 'Employee' }} />
       </Stack>
-    </EmployeesContext.Provider>
+    </RosterContext.Provider>
   );
 }
 

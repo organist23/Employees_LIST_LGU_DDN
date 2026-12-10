@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { memo, useMemo } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
-import { useEmployees } from '../../employees';
+import { useEmployees, useOfficeNames } from '../../employees';
 import { officeSummaries, type OfficeSummary } from '../../offices';
 import { formatName } from '../../search';
 import { employeeCount } from '../../status';
@@ -33,7 +33,8 @@ const OfficeRow = memo(function OfficeRow({ o }: { o: OfficeSummary }) {
 
 export default function Offices() {
   const employees = useEmployees();
-  const offices = useMemo(() => officeSummaries(employees), [employees]);
+  const names = useOfficeNames();
+  const offices = useMemo(() => officeSummaries(employees, names), [employees, names]);
   return (
     <FlatList
       style={styles.screen}

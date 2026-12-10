@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import Search from '../src/app/(tabs)/index';
-import { EmployeesContext } from '../src/employees';
+import { RosterContext } from '../src/employees';
+import { rosterValue } from './helpers/router';
 import type { Employee } from '../src/types';
 
 const emp = (id: number, lastName: string, firstName: string, extra: Partial<Employee> = {}): Employee => ({
@@ -14,9 +15,9 @@ const list = [
 
 async function renderSearch() {
   await render(
-    <EmployeesContext.Provider value={list}>
+    <RosterContext.Provider value={rosterValue(list)}>
       <Search />
-    </EmployeesContext.Provider>,
+    </RosterContext.Provider>,
   );
 }
 

@@ -7,7 +7,8 @@ import Offices from '../../src/app/(tabs)/offices';
 import EmployeeDetail from '../../src/app/employee/[id]';
 import OfficeScreen from '../../src/app/office/[office]';
 import StatusScreen from '../../src/app/status/[status]';
-import { EmployeesContext } from '../../src/employees';
+import { RosterContext } from '../../src/employees';
+import { OFFICE_NAMES } from '../../src/offices';
 import type { Employee } from '../../src/types';
 
 export const emp = (id: number, lastName: string, office: string, extra: Partial<Employee> = {}): Employee => ({
@@ -24,12 +25,14 @@ export const screens = {
   'employee/[id]': EmployeeDetail,
 };
 
+export const rosterValue = (employees: Employee[]) => ({ employees, officeNames: OFFICE_NAMES, refresh: async () => {} });
+
 // The real screens and router, with the roster provided directly instead of loaded from SQLite.
 export function renderApp(roster: Employee[], initialUrl: string) {
   const Root = () => (
-    <EmployeesContext.Provider value={roster}>
+    <RosterContext.Provider value={rosterValue(roster)}>
       <Stack />
-    </EmployeesContext.Provider>
+    </RosterContext.Provider>
   );
   return renderRouter(
     { _layout: Root, ...screens },
