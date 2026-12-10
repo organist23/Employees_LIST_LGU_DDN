@@ -12,6 +12,14 @@ export const emp = (id: number, lastName: string, office: string, extra: Partial
   id, lastName, firstName: 'ALFA', middleName: '', suffix: '', office, status: 'Permanent', isHead: false, ...extra,
 });
 
+export const screens = {
+  '(tabs)/_layout': TabsLayout,
+  '(tabs)/index': Search,
+  '(tabs)/offices': Offices,
+  'office/[office]': OfficeScreen,
+  'employee/[id]': EmployeeDetail,
+};
+
 // The real screens and router, with the roster provided directly instead of loaded from SQLite.
 export function renderApp(roster: Employee[], initialUrl: string) {
   const Root = () => (
@@ -20,14 +28,7 @@ export function renderApp(roster: Employee[], initialUrl: string) {
     </EmployeesContext.Provider>
   );
   return renderRouter(
-    {
-      _layout: Root,
-      '(tabs)/_layout': TabsLayout,
-      '(tabs)/index': Search,
-      '(tabs)/offices': Offices,
-      'office/[office]': OfficeScreen,
-      'employee/[id]': EmployeeDetail,
-    },
+    { _layout: Root, ...screens },
     { initialUrl },
   );
 }

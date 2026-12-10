@@ -1,20 +1,9 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 import RootLayout from '../src/app/_layout';
-import TabsLayout from '../src/app/(tabs)/_layout';
-import Search from '../src/app/(tabs)/index';
-import Offices from '../src/app/(tabs)/offices';
-import EmployeeDetail from '../src/app/employee/[id]';
-import OfficeScreen from '../src/app/office/[office]';
+import { screens } from './helpers/router';
 
-export const routes = {
-  _layout: RootLayout,
-  '(tabs)/_layout': TabsLayout,
-  '(tabs)/index': Search,
-  '(tabs)/offices': Offices,
-  'office/[office]': OfficeScreen,
-  'employee/[id]': EmployeeDetail,
-};
+const routes = { _layout: RootLayout, ...screens };
 
 // Native boundary only: the SQLite engine and font loading. Everything above them is real.
 const rows = [
