@@ -2,9 +2,11 @@ import { Stack } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 import TabsLayout from '../../src/app/(tabs)/_layout';
 import Search from '../../src/app/(tabs)/index';
+import Dashboard from '../../src/app/(tabs)/dashboard';
 import Offices from '../../src/app/(tabs)/offices';
 import EmployeeDetail from '../../src/app/employee/[id]';
 import OfficeScreen from '../../src/app/office/[office]';
+import StatusScreen from '../../src/app/status/[status]';
 import { EmployeesContext } from '../../src/employees';
 import type { Employee } from '../../src/types';
 
@@ -16,7 +18,9 @@ export const screens = {
   '(tabs)/_layout': TabsLayout,
   '(tabs)/index': Search,
   '(tabs)/offices': Offices,
+  '(tabs)/dashboard': Dashboard,
   'office/[office]': OfficeScreen,
+  'status/[status]': StatusScreen,
   'employee/[id]': EmployeeDetail,
 };
 

@@ -23,6 +23,10 @@ export default function TabsLayout() {
         name="offices"
         options={{ title: 'Offices', tabBarIcon: ({ color: c, size }) => <Ionicons name="business" size={size} color={c as string} /> }}
       />
+      <Tabs.Screen
+        name="dashboard"
+        options={{ title: 'Dashboard', tabBarIcon: ({ color: c, size }) => <Ionicons name="stats-chart" size={size} color={c as string} /> }}
+      />
     </Tabs>
   );
 }
