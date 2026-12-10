@@ -5,12 +5,14 @@ import TabsLayout from '../src/app/(tabs)/_layout';
 import Search from '../src/app/(tabs)/index';
 import Offices from '../src/app/(tabs)/offices';
 import EmployeeDetail from '../src/app/employee/[id]';
+import OfficeScreen from '../src/app/office/[office]';
 
 export const routes = {
   _layout: RootLayout,
   '(tabs)/_layout': TabsLayout,
   '(tabs)/index': Search,
   '(tabs)/offices': Offices,
+  'office/[office]': OfficeScreen,
   'employee/[id]': EmployeeDetail,
 };
 
