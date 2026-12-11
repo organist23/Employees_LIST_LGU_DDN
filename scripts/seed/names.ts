@@ -1,7 +1,7 @@
 import { OFFICE_NAMES } from '../../src/offices';
-export function cleanName(s: unknown): string {
-  return String(s ?? '').replace(/\s+/g, ' ').trim().toUpperCase();
-}
+import { cleanName } from '../../src/names';
+
+export { cleanName };
 
 const SUFFIX = /\s+(JR\.?|SR\.?|II|III|IV)$/;
 

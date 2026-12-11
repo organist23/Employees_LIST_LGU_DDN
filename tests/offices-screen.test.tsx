@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react-native';
 import Offices from '../src/app/(tabs)/offices';
-import { EmployeesContext } from '../src/employees';
+import { RosterContext } from '../src/employees';
+import { rosterValue } from './helpers/router';
 import type { Employee } from '../src/types';
 
 const emp = (id: number, lastName: string, office: string, isHead = false): Employee => ({
@@ -16,9 +17,9 @@ const roster = [
 ];
 
 const ui = (list: Employee[]) => (
-  <EmployeesContext.Provider value={list}>
+  <RosterContext.Provider value={rosterValue(list)}>
     <Offices />
-  </EmployeesContext.Provider>
+  </RosterContext.Provider>
 );
 
 test('lists Offices A–Z with full name and Employee count', async () => {

@@ -30,16 +30,17 @@ export const OFFICE_NAMES: Record<string, string> = {
   COMELEC: 'Commission on Elections',
 };
 
-export const officeName = (office: string) => (Object.hasOwn(OFFICE_NAMES, office) ? OFFICE_NAMES[office] : '');
+export const officeName = (office: string, names: Record<string, string> = OFFICE_NAMES) =>
+  Object.hasOwn(names, office) ? names[office] : '';
 
 export type OfficeSummary = { office: string; fullName: string; count: number; heads: Employee[] };
 
 // The roster comes from listEmployees (A–Z), so grouping and stable sorts keep A–Z inside each group.
-export function officeSummaries(roster: Employee[]): OfficeSummary[] {
+export function officeSummaries(roster: Employee[], names: Record<string, string> = OFFICE_NAMES): OfficeSummary[] {
   const by = new Map<string, OfficeSummary>();
   for (const e of roster) {
     let s = by.get(e.office);
-    if (!s) by.set(e.office, (s = { office: e.office, fullName: officeName(e.office), count: 0, heads: [] }));
+    if (!s) by.set(e.office, (s = { office: e.office, fullName: officeName(e.office, names), count: 0, heads: [] }));
     s.count++;
     if (e.isHead) s.heads.push(e);
   }
@@ -48,4 +49,9 @@ export function officeSummaries(roster: Employee[]): OfficeSummary[] {
 
 export function officeMembers(roster: Employee[], office: string): Employee[] {
   return roster.filter((e) => e.office === office).sort((a, b) => Number(b.isHead) - Number(a.isHead));
+}
+
+// Picker list: every named Office (empty ones included) and any Office an Employee is in, A–Z.
+export function allOffices(roster: Employee[], names: Record<string, string>): string[] {
+  return [...new Set([...Object.keys(names), ...roster.map((e) => e.office)])].sort();
 }

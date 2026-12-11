@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import Dashboard from '../src/app/(tabs)/dashboard';
-import { EmployeesContext } from '../src/employees';
+import { RosterContext } from '../src/employees';
 import { STATUSES } from '../src/types';
-import { emp, renderApp } from './helpers/router';
+import { emp, renderApp, rosterValue } from './helpers/router';
 
 const roster = [
   emp(1, 'BRAVO', 'GSO', { status: 'Job Order' }),
@@ -48,9 +48,9 @@ test('tapping an Employee in a status list opens their details', async () => {
 
 test('counts follow the roster without a restart', async () => {
   const ui = (list: typeof roster) => (
-    <EmployeesContext.Provider value={list}>
+    <RosterContext.Provider value={rosterValue(list)}>
       <Dashboard />
-    </EmployeesContext.Provider>
+    </RosterContext.Provider>
   );
   await render(ui(roster));
   await screen.rerender(ui([...roster, emp(6, 'GOLF', 'MO', { status: 'Job Order' })]));

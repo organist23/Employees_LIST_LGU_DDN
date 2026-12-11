@@ -20,6 +20,7 @@ export async function migrate(db: Db): Promise<void> {
       is_head INTEGER NOT NULL DEFAULT 0
     );
     CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
+    CREATE TABLE IF NOT EXISTS offices (abbr TEXT PRIMARY KEY, full_name TEXT NOT NULL DEFAULT '');
   `);
 }
 
@@ -31,7 +32,7 @@ export async function seedIfEmpty(db: Db, seed: SeedEmployee[]): Promise<boolean
     for (const e of seed) {
       await db.runAsync(
         'INSERT INTO employees (last_name, first_name, middle_name, suffix, office, status, is_head) VALUES (?, ?, ?, ?, ?, ?, ?)',
-        [e.lastName, e.firstName, e.middleName, e.suffix, e.office, e.status, e.isHead ? 1 : 0],
+        values(e),
       );
     }
     await db.runAsync("INSERT INTO meta (key, value) VALUES ('seeded', '1')", []);
@@ -56,4 +57,32 @@ export async function listEmployees(db: Db): Promise<Employee[]> {
     status: r.status,
     isHead: r.is_head === 1,
   }));
+}
+
+const values = (e: SeedEmployee) => [e.lastName, e.firstName, e.middleName, e.suffix, e.office, e.status, e.isHead ? 1 : 0];
+
+export async function addEmployee(db: Db, e: SeedEmployee): Promise<number> {
+  const row = await db.getFirstAsync<{ id: number }>(
+    'INSERT INTO employees (last_name, first_name, middle_name, suffix, office, status, is_head) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id',
+    values(e),
+  );
+  return row!.id;
+}
+
+export async function updateEmployee(db: Db, id: number, e: SeedEmployee): Promise<void> {
+  await db.runAsync(
+    'UPDATE employees SET last_name = ?, first_name = ?, middle_name = ?, suffix = ?, office = ?, status = ?, is_head = ? WHERE id = ?',
+    [...values(e), id],
+  );
+}
+
+export type AddedOffice = { abbr: string; fullName: string };
+
+export async function listOffices(db: Db): Promise<AddedOffice[]> {
+  const rows = await db.getAllAsync<{ abbr: string; full_name: string }>('SELECT abbr, full_name FROM offices ORDER BY abbr', []);
+  return rows.map((r) => ({ abbr: r.abbr, fullName: r.full_name }));
+}
+
+export async function addOffice(db: Db, o: AddedOffice): Promise<void> {
+  await db.runAsync('INSERT INTO offices (abbr, full_name) VALUES (?, ?)', [o.abbr, o.fullName]);
 }

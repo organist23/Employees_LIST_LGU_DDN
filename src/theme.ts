@@ -10,6 +10,7 @@ export const color = {
   mutedForeground: '#475569',
   border: '#E2E8F0',
   destructive: '#DC2626',
+  overlay: 'rgba(0,0,0,0.5)', // MASTER.md modal overlay
 };
 
 export const space = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 };
