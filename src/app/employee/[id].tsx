@@ -1,9 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
-import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useRef, useState, type ReactNode } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, ToastAndroid, View } from 'react-native';
+import { deleteEmployee } from '../../db';
 import { HeadTag } from '../../EmployeeRow';
-import { useEmployees, useOfficeNames } from '../../employees';
+import { useEmployees, useOfficeNames, useRefresh } from '../../employees';
 import { officeName } from '../../offices';
 import { formatName } from '../../search';
 import { color, font, space } from '../../theme';
@@ -19,8 +21,13 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 
 export default function EmployeeDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const employee = useEmployees().find((e) => String(e.id) === id);
+  const db = useSQLiteContext();
+  const employees = useEmployees();
+  const employee = employees.find((e) => String(e.id) === id);
   const names = useOfficeNames();
+  const refresh = useRefresh();
+  const [failed, setFailed] = useState(false);
+  const busy = useRef(false); // blocks a second Delete before the first finishes
   if (!employee) {
     return (
       <View style={styles.centered}>
@@ -29,6 +36,37 @@ export default function EmployeeDetail() {
     );
   }
   const fullName = officeName(employee.office, names);
+  const e = employee;
+
+  async function remove() {
+    if (busy.current) return;
+    busy.current = true;
+    try {
+      await deleteEmployee(db, e.id);
+    } catch {
+      setFailed(true);
+      busy.current = false;
+      return;
+    }
+    // Leave first, so this screen never shows "Employee not found" after the reload.
+    router.back();
+    await refresh().catch(() => {}); // the delete is done, so a failed reload is not a failed delete
+    ToastAndroid.show('Employee deleted', ToastAndroid.SHORT);
+  }
+
+  function askDelete() {
+    const onlyHead = e.isHead && !employees.some((o) => o.id !== e.id && o.office === e.office && o.isHead);
+    const question = `Delete ${formatName(e)}? This permanently removes them from the app.`;
+    Alert.alert(
+      onlyHead ? `${question} ${e.office} will have no Head of Office.` : question,
+      undefined,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Delete', style: 'destructive', onPress: remove },
+      ],
+      { cancelable: true },
+    );
+  }
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <View style={styles.card}>
@@ -56,6 +94,15 @@ export default function EmployeeDetail() {
         <Ionicons name="create-outline" size={20} color={color.primary} />
         <Text style={styles.editText}>Edit</Text>
       </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        onPress={askDelete}
+        style={({ pressed }) => [styles.edit, styles.delete, pressed && styles.editPressed]}
+      >
+        <Ionicons name="trash-outline" size={20} color={color.destructive} />
+        <Text style={[styles.editText, styles.deleteText]}>Delete</Text>
+      </Pressable>
+      {failed && <Text style={styles.error}>Couldn't delete. Try again.</Text>}
     </ScrollView>
   );
 }
@@ -76,6 +123,9 @@ const styles = StyleSheet.create({
   },
   editPressed: { backgroundColor: color.muted },
   editText: { fontFamily: font.bold, fontSize: 16, color: color.primary },
+  delete: { borderColor: color.destructive },
+  deleteText: { color: color.destructive },
+  error: { fontFamily: font.regular, fontSize: 14, color: color.destructive },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: color.background },
   empty: { fontFamily: font.regular, fontSize: 16, color: color.mutedForeground },
 });
