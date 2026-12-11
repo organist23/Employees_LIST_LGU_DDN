@@ -86,3 +86,8 @@ export async function listOffices(db: Db): Promise<AddedOffice[]> {
 export async function addOffice(db: Db, o: AddedOffice): Promise<void> {
   await db.runAsync('INSERT INTO offices (abbr, full_name) VALUES (?, ?)', [o.abbr, o.fullName]);
 }
+
+// One statement, so it is atomic: the chosen Employee becomes the only Head of Office of that Office.
+export async function setHead(db: Db, office: string, id: number): Promise<void> {
+  await db.runAsync('UPDATE employees SET is_head = (id = ?) WHERE office = ?', [id, office]);
+}
