@@ -288,3 +288,44 @@ test('moving a Head of Office to another Office turns the switch off with a note
   await fireEvent(screen.getByLabelText('Head of Office'), 'valueChange', true);
   expect(screen.queryByText('Head of Office removed: moved to another Office')).toBeNull();
 });
+
+test('a saved Employee is not reported as failed when reloading the roster fails', async () => {
+  await openForm();
+  await fillRequired();
+  const real = mockDb.getAllAsync;
+  mockDb.getAllAsync = jest.fn().mockRejectedValueOnce(new Error('busy')).mockImplementation(real) as any;
+  await fireEvent.press(screen.getByText('Save'));
+  await waitFor(() => expect(toast).toHaveBeenCalledWith('Employee added', ToastAndroid.SHORT));
+  expect(screen.queryByText("Couldn't save. Try again.")).toBeNull();
+  mockDb.getAllAsync = real;
+  expect((await listEmployees(mockDb)).filter((e) => e.lastName === 'ZULU')).toHaveLength(1);
+});
+
+test('a saved Office is chosen even when reloading the roster fails', async () => {
+  await openForm();
+  await fireEvent.press(await screen.findByLabelText('Office'));
+  await fireEvent.press(await screen.findByText('Add new Office'));
+  await fireEvent.changeText(screen.getByLabelText('New Office abbreviation'), 'newofc');
+  const real = mockDb.getAllAsync;
+  mockDb.getAllAsync = jest.fn().mockRejectedValueOnce(new Error('busy')).mockImplementation(real) as any;
+  await fireEvent.press(screen.getByText('Add Office'));
+  expect(await screen.findByText('NEWOFC')).toBeTruthy(); // chosen in the form
+  expect(screen.queryByText("Couldn't save. Try again.")).toBeNull();
+  mockDb.getAllAsync = real;
+  expect(await listOffices(mockDb)).toHaveLength(1);
+});
+
+test('a double tap on Add Office saves the Office once without an error', async () => {
+  await openForm();
+  await fireEvent.press(await screen.findByLabelText('Office'));
+  await fireEvent.press(await screen.findByText('Add new Office'));
+  await fireEvent.changeText(screen.getByLabelText('New Office abbreviation'), 'newofc');
+  const add = screen.getByText('Add Office');
+  await act(async () => {
+    fireEvent.press(add);
+    fireEvent.press(add);
+  });
+  expect(await screen.findByText('NEWOFC')).toBeTruthy();
+  expect(screen.queryByText("Couldn't save. Try again.")).toBeNull();
+  expect(await listOffices(mockDb)).toHaveLength(1);
+});

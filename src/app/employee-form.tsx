@@ -78,6 +78,7 @@ export default function EmployeeFormScreen() {
   const [picker, setPicker] = useState<'office' | 'status' | null>(null);
   const [newOffice, setNewOffice] = useState<{ abbr: string; fullName: string; error: string } | null>(null);
   const busy = useRef(false); // blocks a second Save before the first finishes
+  const officeBusy = useRef(false); // same for Add Office
 
   const set = (patch: Partial<EmployeeForm>) => setForm((f) => ({ ...f, ...patch }));
   const offices = useMemo(() => allOffices(employees, names), [employees, names]);
@@ -121,30 +122,36 @@ export default function EmployeeFormScreen() {
     try {
       if (editing) await updateEmployee(db, editing.id, toSeedEmployee(form));
       else await addEmployee(db, toSeedEmployee(form));
-      await refresh();
-      ToastAndroid.show(editing ? 'Changes saved' : 'Employee added', ToastAndroid.SHORT);
-      setDone(true);
     } catch {
       setFailed(true);
       setSaving(false);
       busy.current = false;
+      return;
     }
+    // The write is done: a failed reload must not invite a retry that saves twice. The next reload catches up.
+    await refresh().catch(() => {});
+    ToastAndroid.show(editing ? 'Changes saved' : 'Employee added', ToastAndroid.SHORT);
+    setDone(true);
   }
 
   async function saveOffice() {
-    if (!newOffice) return;
+    if (!newOffice || officeBusy.current) return;
     const problem = validateOffice(newOffice.abbr, offices);
     if (problem) return setNewOffice({ ...newOffice, error: problem });
     const abbr = officeKey(newOffice.abbr);
+    officeBusy.current = true;
     try {
       await addOffice(db, { abbr, fullName: newOffice.fullName.replace(/\s+/g, ' ').trim() });
-      await refresh();
-      chooseOffice(abbr);
-      setNewOffice(null);
-      setPicker(null);
     } catch {
+      officeBusy.current = false;
       setNewOffice({ ...newOffice, error: "Couldn't save. Try again." });
+      return;
     }
+    await refresh().catch(() => {}); // same as save(): the Office exists, so don't report a failure
+    chooseOffice(abbr);
+    setNewOffice(null);
+    setPicker(null);
+    officeBusy.current = false;
   }
 
   if (id && !editing && !done) {
