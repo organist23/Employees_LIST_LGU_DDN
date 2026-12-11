@@ -104,6 +104,10 @@ export default function EmployeeFormScreen() {
     if (editing?.isHead && form.isHead && office !== form.office) {
       set({ office, isHead: false });
       setHeadNote(true);
+    } else if (headNote && office === editing?.office) {
+      // Back to the Office they head: undo the removal above.
+      set({ office, isHead: true });
+      setHeadNote(false);
     } else set({ office });
   }
 

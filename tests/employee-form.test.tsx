@@ -289,6 +289,17 @@ test('moving a Head of Office to another Office turns the switch off with a note
   expect(screen.queryByText('Head of Office removed: moved to another Office')).toBeNull();
 });
 
+test('choosing the original Office again gives the Head of Office mark back', async () => {
+  await addEmployee(mockDb, seedRow('ECHO', 'MTO', { isHead: true }));
+  await openEdit('ECHO, ALFA');
+  await fireEvent.press(screen.getByLabelText('Office'));
+  await fireEvent.press(await screen.findByLabelText('Choose GSO'));
+  await fireEvent.press(screen.getByLabelText('Office'));
+  await fireEvent.press(await screen.findByLabelText('Choose MTO'));
+  expect(screen.getByLabelText('Head of Office').props.value).toBe(true);
+  expect(screen.queryByText('Head of Office removed: moved to another Office')).toBeNull();
+});
+
 test('a saved Employee is not reported as failed when reloading the roster fails', async () => {
   await openForm();
   await fillRequired();
