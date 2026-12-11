@@ -74,7 +74,7 @@ Shipped as `src/db.ts` (`setHead`), `src/app/office/[office].tsx` (`OfficeScreen
 
 Conventions later phases inherit: a write that targets an Employee by id re-checks the row in the same SQL statement and throws when nothing changed, so a stale list never reports success; `PickerModal` rows are announced as `Choose <label>`; checklists that touch real data write the current values down first and restore them at the end.
 
-### Phase 4 — Delete Employees NEXT
+### Phase 4 — Delete Employees ✅ DONE (merged `e50678d`, 2026-12-11)
 
 Covers US-8.
 
@@ -82,7 +82,13 @@ Covers US-8.
 
 **Done when:** US-8 passes, and the CW-2 system spec (add → search → edit → dashboard → delete) passes.
 
-### Phase 5 — Export to Excel LATER
+**Verified** 2026-12-11, with CW-2 in Jest and on the phone. Results: `docs/test-results/PHASE-4-TEST-RESULTS.md`.
+
+Shipped as `src/db.ts` (`deleteEmployee`), `src/app/employee/[id].tsx` (`EmployeeDetail`, Delete). Test helpers `tests/helpers/native.ts` (`sqliteMock`, `fontsMock`) and `tests/helpers/app.tsx` (`freshDb`, `spyNative`, `answer`, `dialog`, `openApp`), and `tests/cw-2.test.tsx`. Tables: `employees` (rows deleted).
+
+Conventions later phases inherit: full-app tests use `tests/helpers/app.tsx` and the two `jest.mock` lines from `tests/helpers/native.ts`; screen tests that only read and reach a screen using `useSQLiteContext` stub it; a destructive action leaves the screen before the roster reloads; a failed write targeting an id reloads the roster, so a stale list corrects itself; no `ZZTEST` Employee is left on the phone after a checklist.
+
+### Phase 5 — Export to Excel NEXT
 
 Covers US-9.
 
