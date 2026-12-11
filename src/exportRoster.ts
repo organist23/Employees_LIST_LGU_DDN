@@ -1,3 +1,5 @@
+import { File, Paths } from 'expo-file-system';
+import { shareAsync } from 'expo-sharing';
 import * as XLSX from 'xlsx';
 import type { Employee } from './types';
 
@@ -22,4 +24,14 @@ export function buildXlsx(rows: string[][]): Uint8Array {
   const book = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet(rows), 'Employees');
   return new Uint8Array(XLSX.write(book, { type: 'array', bookType: 'xlsx' }));
+}
+
+const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+// Writes today's file to the app's cache, replacing an earlier export of the same day, then opens the share sheet.
+export async function shareRoster(roster: Employee[]): Promise<void> {
+  const file = new File(Paths.cache, exportFileName(new Date()));
+  file.create({ overwrite: true });
+  await file.write(buildXlsx(exportRows(roster)));
+  await shareAsync(file.uri, { mimeType: XLSX_MIME, dialogTitle: 'Export to Excel' });
 }
