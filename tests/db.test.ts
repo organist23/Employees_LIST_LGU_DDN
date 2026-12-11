@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { addEmployee, addOffice, listEmployees, listOffices, migrate, seedIfEmpty, setHead, updateEmployee } from '../src/db';
+import { addEmployee, addOffice, listEmployees, listOffices, migrate, seedIfEmpty, setHead, updateEmployee, deleteEmployee } from '../src/db';
 import type { SeedEmployee } from '../src/types';
 import { openTestDb } from './helpers/sqlite';
 
@@ -120,4 +120,22 @@ test('setting a Head of Office with an Employee from another Office changes noth
   const charlie = (await listEmployees(db)).find((e) => e.lastName === 'CHARLIE')!;
   await expect(setHead(db, 'HRMO', charlie.id)).rejects.toThrow();
   expect((await listEmployees(db)).filter((e) => e.isHead).map((e) => e.lastName)).toEqual(['BRAVO']);
+});
+
+test('deleting an Employee removes only that Employee', async () => {
+  const db = await fresh();
+  await seedIfEmpty(db, three);
+  const [alan] = await listEmployees(db);
+  await deleteEmployee(db, alan.id);
+  const list = await listEmployees(db);
+  expect(list.map((e) => e.firstName)).toEqual(['BEN', 'ANA']);
+});
+
+test('deleting an Employee who is already gone changes nothing and fails', async () => {
+  const db = await fresh();
+  await seedIfEmpty(db, three);
+  const [alan] = await listEmployees(db);
+  await deleteEmployee(db, alan.id);
+  await expect(deleteEmployee(db, alan.id)).rejects.toThrow();
+  expect(await listEmployees(db)).toHaveLength(2);
 });
