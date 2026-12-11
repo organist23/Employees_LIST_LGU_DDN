@@ -1,8 +1,8 @@
-import { router, Stack } from 'expo-router';
+import { router, Stack, useLocalSearchParams, useNavigation, usePreventRemove } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, ToastAndroid, View } from 'react-native';
-import { addEmployee, addOffice } from '../db';
+import { addEmployee, addOffice, updateEmployee } from '../db';
 import { findDuplicate, officeKey, toSeedEmployee, validateEmployee, validateOffice, type EmployeeForm, type FormErrors } from '../employeeForm';
 import { useEmployees, useOfficeNames, useRefresh } from '../employees';
 import { allOffices, officeName } from '../offices';
@@ -55,12 +55,23 @@ const askDuplicate = (dup: Employee) =>
     ], { cancelable: true, onDismiss: () => resolve(false) }),
   );
 
+const fromEmployee = (e: Employee): EmployeeForm => ({
+  lastName: e.lastName, firstName: e.firstName, middleName: e.middleName, suffix: e.suffix,
+  office: e.office, status: e.status, isHead: e.isHead,
+});
+
 export default function EmployeeFormScreen() {
   const db = useSQLiteContext();
+  const navigation = useNavigation();
+  const { id } = useLocalSearchParams<{ id?: string }>();
   const employees = useEmployees();
   const names = useOfficeNames();
   const refresh = useRefresh();
-  const [form, setForm] = useState<EmployeeForm>(EMPTY);
+  const editing = id ? employees.find((e) => String(e.id) === id) : undefined;
+  const [initial] = useState<EmployeeForm>(() => (editing ? fromEmployee(editing) : EMPTY));
+  const [form, setForm] = useState<EmployeeForm>(initial);
+  const [headNote, setHeadNote] = useState(false);
+  const [done, setDone] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -70,13 +81,37 @@ export default function EmployeeFormScreen() {
 
   const set = (patch: Partial<EmployeeForm>) => setForm((f) => ({ ...f, ...patch }));
   const offices = useMemo(() => allOffices(employees, names), [employees, names]);
+  const dirty = JSON.stringify(form) !== JSON.stringify(initial);
+
+  const [discarded, setDiscarded] = useState<{ action: Parameters<typeof navigation.dispatch>[0] } | null>(null);
+  usePreventRemove(dirty && !done && !discarded, ({ data }) =>
+    Alert.alert('Discard changes?', undefined, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Discard', style: 'destructive', onPress: () => setDiscarded({ action: data.action }) },
+    ]),
+  );
+  // Leave only after the re-render that lifts the guard, or the guard stops the leave again.
+  useEffect(() => {
+    if (done) router.back();
+  }, [done]);
+  useEffect(() => {
+    if (discarded) navigation.dispatch(discarded.action);
+  }, [discarded, navigation]);
+
+  function chooseOffice(office: string) {
+    // A Head of Office moved to another Office is no longer its Head (spec US-7).
+    if (editing?.isHead && form.isHead && office !== form.office) {
+      set({ office, isHead: false });
+      setHeadNote(true);
+    } else set({ office });
+  }
 
   async function save() {
     if (busy.current) return;
     busy.current = true;
     const found = validateEmployee(form);
     setErrors(found);
-    const dup = Object.keys(found).length ? undefined : findDuplicate(employees, form);
+    const dup = Object.keys(found).length ? undefined : findDuplicate(employees, form, editing?.id);
     if (Object.keys(found).length || (dup && !(await askDuplicate(dup)))) {
       busy.current = false;
       return;
@@ -84,10 +119,11 @@ export default function EmployeeFormScreen() {
     setSaving(true);
     setFailed(false);
     try {
-      await addEmployee(db, toSeedEmployee(form));
+      if (editing) await updateEmployee(db, editing.id, toSeedEmployee(form));
+      else await addEmployee(db, toSeedEmployee(form));
       await refresh();
-      ToastAndroid.show('Employee added', ToastAndroid.SHORT);
-      router.back();
+      ToastAndroid.show(editing ? 'Changes saved' : 'Employee added', ToastAndroid.SHORT);
+      setDone(true);
     } catch {
       setFailed(true);
       setSaving(false);
@@ -103,7 +139,7 @@ export default function EmployeeFormScreen() {
     try {
       await addOffice(db, { abbr, fullName: newOffice.fullName.replace(/\s+/g, ' ').trim() });
       await refresh();
-      set({ office: abbr });
+      chooseOffice(abbr);
       setNewOffice(null);
       setPicker(null);
     } catch {
@@ -111,11 +147,15 @@ export default function EmployeeFormScreen() {
     }
   }
 
+  if (id && !editing && !done) {
+    return <Text style={[styles.label, styles.content]}>Employee not found</Text>;
+  }
+
   const officeText = form.office ? [form.office, officeName(form.office, names)].filter(Boolean).join(' · ') : '';
 
   return (
     <>
-      <Stack.Screen options={{ title: 'Add employee' }} />
+      <Stack.Screen options={{ title: editing ? 'Edit employee' : 'Add employee' }} />
       <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Field label="Last name" required error={errors.lastName}>
           <Input label="Last name" value={form.lastName} onChangeText={(lastName) => set({ lastName })} />
@@ -140,11 +180,15 @@ export default function EmployeeFormScreen() {
           <Switch
             accessibilityLabel="Head of Office"
             value={form.isHead}
-            onValueChange={(isHead) => set({ isHead })}
+            onValueChange={(isHead) => {
+              set({ isHead });
+              if (isHead) setHeadNote(false);
+            }}
             trackColor={{ true: color.accent, false: color.border }}
             thumbColor={color.card}
           />
         </View>
+        {headNote && <Text style={styles.label}>Head of Office removed: moved to another Office</Text>}
         {failed && <Text style={styles.error}>Couldn't save. Try again.</Text>}
         <Pressable
           accessibilityRole="button"
@@ -181,7 +225,7 @@ export default function EmployeeFormScreen() {
         options={offices.map((o) => ({ value: o, label: o, detail: officeName(o, names) }))}
         selected={form.office}
         onSelect={(office) => {
-          set({ office });
+          chooseOffice(office);
           setPicker(null);
         }}
         onClose={() => {

@@ -1,8 +1,9 @@
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 import { Alert, ToastAndroid } from 'react-native';
 import RootLayout from '../src/app/_layout';
-import { addOffice, listEmployees, listOffices, migrate, seedIfEmpty, type Db } from '../src/db';
+import { addEmployee, addOffice, listEmployees, listOffices, migrate, seedIfEmpty, type Db } from '../src/db';
 import type { SeedEmployee } from '../src/types';
 import { screens } from './helpers/router';
 import { openTestDb } from './helpers/sqlite';
@@ -34,17 +35,24 @@ const seedRow = (lastName: string, office: string, extra: Partial<SeedEmployee> 
 
 let toast: jest.SpyInstance;
 let alert: jest.SpyInstance;
-// Which button the next Alert presses, by its text.
-let answer: string;
+let dialogButtons: { text?: string; onPress?: () => void }[] = [];
+
+// The owner taps a button on the open dialog.
+async function answer(text: string) {
+  await waitFor(() => expect(dialogButtons.length).toBeGreaterThan(0));
+  const button = dialogButtons.find((b) => b.text === text)!;
+  dialogButtons = [];
+  await act(async () => button.onPress?.());
+}
 
 beforeEach(async () => {
   mockDb = openTestDb();
   await migrate(mockDb);
   await seedIfEmpty(mockDb, [seedRow('BRAVO', 'MO'), seedRow('CHARLIE', 'GSO', { status: 'Job Order' })]);
   toast = jest.spyOn(ToastAndroid, 'show').mockImplementation(() => {});
-  answer = 'Cancel';
+  dialogButtons = [];
   alert = jest.spyOn(Alert, 'alert').mockImplementation((_t, _m, buttons) => {
-    buttons?.find((b) => b.text === answer)?.onPress?.();
+    dialogButtons = (buttons ?? []) as typeof dialogButtons;
   });
 });
 afterEach(() => jest.restoreAllMocks());
@@ -132,17 +140,20 @@ test('a new Office that already exists is refused', async () => {
 test('a possible duplicate asks before saving, and Cancel saves nothing', async () => {
   await openForm();
   await fillRequired('charlie', 'alfa');
-  await fireEvent.press(screen.getByText('Save'));
+  const saving = fireEvent.press(screen.getByText('Save'));
+  await answer('Cancel');
+  await saving;
   expect(alert).toHaveBeenCalledWith('Possible duplicate', 'CHARLIE, ALFA already works in GSO.', expect.any(Array), expect.anything());
   expect(await listEmployees(mockDb)).toHaveLength(2);
   expect(screen.getByLabelText('Last name').props.value).toBe('charlie');
 });
 
 test('Save anyway saves the possible duplicate once', async () => {
-  answer = 'Save anyway';
   await openForm();
   await fillRequired('charlie', 'alfa');
-  await fireEvent.press(screen.getByText('Save'));
+  const saving = fireEvent.press(screen.getByText('Save'));
+  await answer('Save anyway');
+  await saving;
   await screen.findByLabelText('Search employees');
   expect((await listEmployees(mockDb)).filter((e) => e.lastName === 'CHARLIE')).toHaveLength(2);
 });
@@ -186,4 +197,94 @@ test('an added Office stays in the picker with no Employees', async () => {
   await openForm();
   await fireEvent.press(await screen.findByLabelText('Office'));
   expect(await screen.findByLabelText('Choose NEWOFC')).toBeTruthy();
+});
+
+// Opens an Employee's Edit form from Search → detail, as the owner does.
+async function openEdit(name = 'BRAVO, ALFA') {
+  await open();
+  await fireEvent.press(await screen.findByLabelText(name));
+  await fireEvent.press(await screen.findByText('Edit'));
+  await screen.findByLabelText('Last name');
+}
+
+test('Edit opens the form filled with the current values', async () => {
+  await openEdit();
+  expect(screen.getByLabelText('Last name').props.value).toBe('BRAVO');
+  expect(screen.getByLabelText('First name').props.value).toBe('ALFA');
+  expect(screen.getByText('MO · Office of the Mayor')).toBeTruthy();
+  expect(screen.getByText('Permanent')).toBeTruthy();
+});
+
+test('saving edits shows Changes saved and the detail screen shows the new values', async () => {
+  await openEdit();
+  await fireEvent.changeText(screen.getByLabelText('First name'), 'delta');
+  await fireEvent.press(screen.getByText('Save'));
+  expect(await screen.findByText('BRAVO, DELTA')).toBeTruthy();
+  expect(screen.getByText('Employment Status')).toBeTruthy(); // back on the detail screen
+  expect(toast).toHaveBeenCalledWith('Changes saved', ToastAndroid.SHORT);
+  expect(await listEmployees(mockDb)).toHaveLength(2);
+});
+
+test('saving an Employee unchanged does not warn about themselves', async () => {
+  await openEdit();
+  await fireEvent.press(screen.getByText('Save'));
+  await screen.findByText('Employment Status');
+  expect(alert).not.toHaveBeenCalled();
+});
+
+test("editing into another Employee's name and Office warns", async () => {
+  await openEdit();
+  await fireEvent.changeText(screen.getByLabelText('Last name'), 'charlie');
+  await fireEvent.press(screen.getByLabelText('Office'));
+  await fireEvent.press(await screen.findByLabelText('Choose GSO'));
+  const saving = fireEvent.press(screen.getByText('Save'));
+  await answer('Cancel');
+  await saving;
+  expect(alert).toHaveBeenCalledWith('Possible duplicate', 'CHARLIE, ALFA already works in GSO.', expect.any(Array), expect.anything());
+  expect((await listEmployees(mockDb)).find((e) => e.firstName === 'ALFA' && e.lastName === 'BRAVO')).toBeTruthy();
+});
+
+test('leaving with unsaved changes asks Discard changes?, and Cancel stays', async () => {
+  await openEdit();
+  await fireEvent.changeText(screen.getByLabelText('First name'), 'delta');
+  await act(async () => router.back());
+  expect(alert).toHaveBeenCalledWith('Discard changes?', undefined, expect.any(Array));
+  await answer('Cancel');
+  expect(screen.getByLabelText('First name').props.value).toBe('delta');
+});
+
+test('Discard leaves without saving', async () => {
+  await openEdit();
+  await fireEvent.changeText(screen.getByLabelText('First name'), 'delta');
+  await act(async () => router.back());
+  await answer('Discard');
+  expect(await screen.findByText('Employment Status')).toBeTruthy();
+  expect(screen.getByText('BRAVO, ALFA')).toBeTruthy();
+});
+
+test('leaving the form unchanged does not ask', async () => {
+  await openEdit();
+  await act(async () => router.back());
+  expect(await screen.findByText('Employment Status')).toBeTruthy();
+  expect(alert).not.toHaveBeenCalled();
+});
+
+test('leaving after saving does not ask', async () => {
+  await openEdit();
+  await fireEvent.changeText(screen.getByLabelText('First name'), 'delta');
+  await fireEvent.press(screen.getByText('Save'));
+  await screen.findByText('BRAVO, DELTA');
+  expect(alert).not.toHaveBeenCalledWith('Discard changes?', undefined, expect.any(Array));
+});
+
+test('moving a Head of Office to another Office turns the switch off with a note', async () => {
+  await addEmployee(mockDb, seedRow('ECHO', 'MTO', { isHead: true }));
+  await openEdit('ECHO, ALFA');
+  expect(screen.getByLabelText('Head of Office').props.value).toBe(true);
+  await fireEvent.press(screen.getByLabelText('Office'));
+  await fireEvent.press(await screen.findByLabelText('Choose GSO'));
+  expect(screen.getByLabelText('Head of Office').props.value).toBe(false);
+  expect(screen.getByText('Head of Office removed: moved to another Office')).toBeTruthy();
+  await fireEvent(screen.getByLabelText('Head of Office'), 'valueChange', true);
+  expect(screen.queryByText('Head of Office removed: moved to another Office')).toBeNull();
 });
