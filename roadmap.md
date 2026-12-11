@@ -62,13 +62,19 @@ Shipped as `src/db.ts` (`addEmployee`, `updateEmployee`, `listOffices`, `addOffi
 
 Conventions later phases inherit: every write calls `refresh()` after it succeeds, and a failed refresh never reports the write as failed; a write guards double taps with a ref and blocks back while it runs; Office full names come from `useOfficeNames()`, never `OFFICE_NAMES` directly; new Office keys pass `officeKey` and `validateOffice` (A–Z, 0–9, up to 10); tests answer native dialogs with `answer()` after they open; checklist test Employees are named `ZZTEST <story>`.
 
-### Phase 3b — Set the Head of Office NEXT
+### Phase 3b — Set the Head of Office ✅ DONE (merged `a304684`, 2026-12-11)
 
 Covers US-10.
 
 - Set or change an Office's Head of Office from its Employee list
 
-### Phase 4 — Delete Employees LATER
+**Verified** 2026-12-11. Results: `docs/test-results/PHASE-3B-TEST-RESULTS.md`.
+
+Shipped as `src/db.ts` (`setHead`), `src/app/office/[office].tsx` (`OfficeScreen`, Set/Change Head of Office), `src/PickerModal.tsx` (`PickerModal`, rows labelled by `label`). Tables: `employees` (`is_head` written per Office).
+
+Conventions later phases inherit: a write that targets an Employee by id re-checks the row in the same SQL statement and throws when nothing changed, so a stale list never reports success; `PickerModal` rows are announced as `Choose <label>`; checklists that touch real data write the current values down first and restore them at the end.
+
+### Phase 4 — Delete Employees NEXT
 
 Covers US-8.
 
