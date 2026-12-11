@@ -113,3 +113,11 @@ test('setting the Head of Office marks only the chosen Employee of that Office',
   expect(list.find((e) => e.lastName === 'CHARLIE')!.isHead).toBe(true);
   expect(list.find((e) => e.lastName === 'GOLF')!.status).toBe('Casual');
 });
+
+test('setting a Head of Office with an Employee from another Office changes nothing and fails', async () => {
+  const db = await fresh();
+  await seedIfEmpty(db, [emp('BRAVO', 'ALFA', { office: 'HRMO', isHead: true }), emp('CHARLIE', 'ALFA', { office: 'GSO' })]);
+  const charlie = (await listEmployees(db)).find((e) => e.lastName === 'CHARLIE')!;
+  await expect(setHead(db, 'HRMO', charlie.id)).rejects.toThrow();
+  expect((await listEmployees(db)).filter((e) => e.isHead).map((e) => e.lastName)).toEqual(['BRAVO']);
+});

@@ -2,7 +2,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import { STATUSES, type Employee, type SeedEmployee } from './types';
 
 export type Db = Pick<SQLiteDatabase, 'execAsync' | 'withTransactionAsync'> & {
-  runAsync(sql: string, params: (string | number)[]): Promise<unknown>;
+  runAsync(sql: string, params: (string | number)[]): Promise<{ changes: number }>;
   getAllAsync<T>(sql: string, params: (string | number)[]): Promise<T[]>;
   getFirstAsync<T>(sql: string, params: (string | number)[]): Promise<T | null>;
 };
@@ -88,6 +88,11 @@ export async function addOffice(db: Db, o: AddedOffice): Promise<void> {
 }
 
 // One statement, so it is atomic: the chosen Employee becomes the only Head of Office of that Office.
+// If they are no longer in that Office (a stale list), nothing changes and it throws.
 export async function setHead(db: Db, office: string, id: number): Promise<void> {
-  await db.runAsync('UPDATE employees SET is_head = (id = ?) WHERE office = ?', [id, office]);
+  const { changes } = await db.runAsync(
+    'UPDATE employees SET is_head = (id = ?) WHERE office = ? AND EXISTS (SELECT 1 FROM employees WHERE id = ? AND office = ?)',
+    [id, office, id, office],
+  );
+  if (changes === 0) throw new Error('Employee is not in this Office');
 }
