@@ -4,6 +4,9 @@ import { RosterContext } from '../src/employees';
 import { STATUSES } from '../src/types';
 import { emp, renderApp, rosterValue } from './helpers/router';
 
+// These tests only read the roster from context. Delete is covered in delete.test.tsx.
+jest.mock('expo-sqlite', () => ({ useSQLiteContext: () => ({}) }));
+
 const roster = [
   emp(1, 'BRAVO', 'GSO', { status: 'Job Order' }),
   emp(2, 'CHARLIE', 'MO', { status: 'Permanent' }),

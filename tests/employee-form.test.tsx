@@ -1,63 +1,21 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
-import { renderRouter } from 'expo-router/testing-library';
-import { Alert, ToastAndroid } from 'react-native';
-import RootLayout from '../src/app/_layout';
-import { addEmployee, addOffice, listEmployees, listOffices, migrate, seedIfEmpty, type Db } from '../src/db';
-import type { SeedEmployee } from '../src/types';
-import { screens } from './helpers/router';
-import { openTestDb } from './helpers/sqlite';
+import { ToastAndroid } from 'react-native';
+import { addEmployee, addOffice, listEmployees, listOffices, type Db } from '../src/db';
+import { answer, freshDb, openApp as open, seedRow, spyNative } from './helpers/app';
 
-// Native boundary only: the SQLite engine (real SQLite through node:sqlite), fonts, dialogs and toasts.
+jest.mock('expo-sqlite', () => require('./helpers/native').sqliteMock());
+jest.mock('@expo-google-fonts/atkinson-hyperlegible', () => require('./helpers/native').fontsMock());
+
 let mockDb: Db;
-jest.mock('expo-sqlite', () => {
-  const React = require('react');
-  return {
-    SQLiteProvider: ({ children, onInit, onError }: any) => {
-      const [ready, setReady] = React.useState(false);
-      React.useEffect(() => {
-        onInit(mockDb).then(() => setReady(true), onError);
-      }, []);
-      return ready ? children : null;
-    },
-    useSQLiteContext: () => mockDb,
-  };
-});
-jest.mock('@expo-google-fonts/atkinson-hyperlegible', () => ({
-  useFonts: () => [true],
-  AtkinsonHyperlegible_400Regular: 1,
-  AtkinsonHyperlegible_700Bold: 2,
-}));
-
-const seedRow = (lastName: string, office: string, extra: Partial<SeedEmployee> = {}): SeedEmployee => ({
-  lastName, firstName: 'ALFA', middleName: '', suffix: '', office, status: 'Permanent', isHead: false, ...extra,
-});
-
 let toast: jest.SpyInstance;
 let alert: jest.SpyInstance;
-let dialogButtons: { text?: string; onPress?: () => void }[] = [];
-
-// The owner taps a button on the open dialog.
-async function answer(text: string) {
-  await waitFor(() => expect(dialogButtons.length).toBeGreaterThan(0));
-  const button = dialogButtons.find((b) => b.text === text)!;
-  dialogButtons = [];
-  await act(async () => button.onPress?.());
-}
 
 beforeEach(async () => {
-  mockDb = openTestDb();
-  await migrate(mockDb);
-  await seedIfEmpty(mockDb, [seedRow('BRAVO', 'MO'), seedRow('CHARLIE', 'GSO', { status: 'Job Order' })]);
-  toast = jest.spyOn(ToastAndroid, 'show').mockImplementation(() => {});
-  dialogButtons = [];
-  alert = jest.spyOn(Alert, 'alert').mockImplementation((_t, _m, buttons) => {
-    dialogButtons = (buttons ?? []) as typeof dialogButtons;
-  });
+  mockDb = await freshDb([seedRow('BRAVO', 'MO'), seedRow('CHARLIE', 'GSO', { status: 'Job Order' })]);
+  ({ toast, alert } = spyNative());
 });
 afterEach(() => jest.restoreAllMocks());
-
-const open = (url = '/') => renderRouter({ _layout: RootLayout, ...screens }, { initialUrl: url });
 
 // Opens the form from Search, as the owner does, so saving can go back.
 async function openForm() {

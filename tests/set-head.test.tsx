@@ -1,71 +1,31 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
-import { renderRouter } from 'expo-router/testing-library';
-import { Alert, ToastAndroid } from 'react-native';
-import RootLayout from '../src/app/_layout';
-import { listEmployees, migrate, seedIfEmpty, type Db } from '../src/db';
-import type { SeedEmployee } from '../src/types';
-import { screens } from './helpers/router';
-import { openTestDb } from './helpers/sqlite';
+import { ToastAndroid } from 'react-native';
+import { listEmployees, type Db } from '../src/db';
+import { answer, dialog, freshDb, openApp, seedRow, spyNative } from './helpers/app';
 
-// Native boundary only, as in employee-form.test.tsx.
-// shortcut: this setup is copied from there; move both into one helper when a third full-app test file appears.
+jest.mock('expo-sqlite', () => require('./helpers/native').sqliteMock());
+jest.mock('@expo-google-fonts/atkinson-hyperlegible', () => require('./helpers/native').fontsMock());
+
 let mockDb: Db;
-jest.mock('expo-sqlite', () => {
-  const React = require('react');
-  return {
-    SQLiteProvider: ({ children, onInit, onError }: any) => {
-      const [ready, setReady] = React.useState(false);
-      React.useEffect(() => {
-        onInit(mockDb).then(() => setReady(true), onError);
-      }, []);
-      return ready ? children : null;
-    },
-    useSQLiteContext: () => mockDb,
-  };
-});
-jest.mock('@expo-google-fonts/atkinson-hyperlegible', () => ({
-  useFonts: () => [true],
-  AtkinsonHyperlegible_400Regular: 1,
-  AtkinsonHyperlegible_700Bold: 2,
-}));
-
-const seedRow = (lastName: string, office: string, extra: Partial<SeedEmployee> = {}): SeedEmployee => ({
-  lastName, firstName: 'ALFA', middleName: '', suffix: '', office, status: 'Permanent', isHead: false, ...extra,
-});
-
 let toast: jest.SpyInstance;
 let alert: jest.SpyInstance;
-let dialog: { buttons: { text?: string; onPress?: () => void }[]; onDismiss?: () => void } | null = null;
-
-async function answer(text: string) {
-  await waitFor(() => expect(dialog).not.toBeNull());
-  const button = dialog!.buttons.find((b) => b.text === text)!;
-  dialog = null;
-  await act(async () => button.onPress?.());
-}
 
 beforeEach(async () => {
-  mockDb = openTestDb();
-  await migrate(mockDb);
-  await seedIfEmpty(mockDb, [
+  mockDb = await freshDb([
     seedRow('BRAVO', 'HRMO', { isHead: true }),
     seedRow('CHARLIE', 'GSO'),
     seedRow('DELTA', 'HRMO'),
     seedRow('ECHO', 'MO'),
     seedRow('GOLF', 'HRMO', { status: 'Casual' }),
   ]);
-  toast = jest.spyOn(ToastAndroid, 'show').mockImplementation(() => {});
-  dialog = null;
-  alert = jest.spyOn(Alert, 'alert').mockImplementation((_t, _m, buttons, options) => {
-    dialog = { buttons: (buttons ?? []) as any, onDismiss: options?.onDismiss };
-  });
+  ({ toast, alert } = spyNative());
 });
 afterEach(() => jest.restoreAllMocks());
 
 // Opens an Office from the Offices tab, as the owner does, so back returns to the tab.
 async function openOffice(abbr: string) {
-  await renderRouter({ _layout: RootLayout, ...screens }, { initialUrl: '/' });
+  await openApp();
   await fireEvent.press(await screen.findByLabelText(/^Offices, tab/));
   await fireEvent.press(await screen.findByLabelText(new RegExp(`^${abbr},`)));
 }
@@ -112,8 +72,8 @@ test('Cancel, or closing the question, changes nothing', async () => {
   await choose('DELTA, ALFA');
   await answer('Cancel');
   await choose('DELTA, ALFA');
-  await waitFor(() => expect(dialog).not.toBeNull());
-  await act(async () => dialog!.onDismiss?.());
+  await waitFor(() => expect(dialog()).not.toBeNull());
+  await act(async () => dialog()!.onDismiss?.());
   expect(await heads()).toEqual(['BRAVO']);
   expect(toast).not.toHaveBeenCalled();
 });
@@ -140,8 +100,8 @@ test('a failed save shows the error and keeps the old Head of Office', async () 
 test('a double tap on Confirm saves once without an error', async () => {
   await openOffice('HRMO');
   await choose('GOLF, ALFA');
-  await waitFor(() => expect(dialog).not.toBeNull());
-  const confirm = dialog!.buttons.find((b) => b.text === 'Confirm')!;
+  await waitFor(() => expect(dialog()).not.toBeNull());
+  const confirm = dialog()!.buttons.find((b) => b.text === 'Confirm')!;
   const real = mockDb.runAsync;
   const run = jest.fn((...args: any[]) => (real as any).apply(mockDb, args));
   mockDb.runAsync = run as any;

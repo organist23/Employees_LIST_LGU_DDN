@@ -176,12 +176,15 @@ Changed 2026-12-10: moving a Head of Office to another Office turns the Head of 
 - [ ] The duplicate-name warning fires for the Employee being edited against itself.
 
 ### US-8: Delete an Employee
+Changed 2026-12-11: a failed delete shows an error, and deleting an Office's only Head of Office says the Office will have no Head of Office.
 **As** the owner, **I want** to delete an Employee who left, **so that** the roster only holds current Employees.
 
 **Accepts when:**
 - [ ] Delete on the detail screen asks "Delete <FULL NAME>? This permanently removes them from the app." with "Delete" and "Cancel".
 - [ ] Delete removes the Employee, confirms with "Employee deleted", and returns to the previous list. Search, Offices and Dashboard reflect it at once.
 - [ ] An Office left with 0 Employees disappears from the Offices list but stays in the Office picker.
+- [ ] When the Employee is their Office's only Head of Office, the question adds "<Office> will have no Head of Office."
+- [ ] A failed delete shows "Couldn't delete. Try again." on the detail screen and changes nothing.
 
 **Rejects when:**
 - [ ] Cancel changes anything.

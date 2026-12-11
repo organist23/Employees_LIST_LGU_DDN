@@ -1,6 +1,9 @@
 import { screen } from '@testing-library/react-native';
 import { emp, renderApp } from './helpers/router';
 
+// These tests only read the roster from context. Delete is covered in delete.test.tsx.
+jest.mock('expo-sqlite', () => ({ useSQLiteContext: () => ({}) }));
+
 const roster = [
   emp(1, 'CRUZ', 'MTO', { firstName: 'ALAN', middleName: 'BAUTISTA', suffix: 'JR.', isHead: true }),
   emp(2, 'REYES', 'GSO', { firstName: 'ANA', status: 'Job Order' }),

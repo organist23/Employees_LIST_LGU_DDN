@@ -96,3 +96,9 @@ export async function setHead(db: Db, office: string, id: number): Promise<void>
   );
   if (changes === 0) throw new Error('Employee is not in this Office');
 }
+
+// Permanent. Throws when nothing was deleted (a stale list), so the screen never reports a delete that didn't happen.
+export async function deleteEmployee(db: Db, id: number): Promise<void> {
+  const { changes } = await db.runAsync('DELETE FROM employees WHERE id = ?', [id]);
+  if (changes === 0) throw new Error('Employee not found');
+}
