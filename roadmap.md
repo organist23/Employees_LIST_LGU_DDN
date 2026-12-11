@@ -47,7 +47,7 @@ Conventions later phases inherit: Employee count wording comes only from `employ
 
 ## Part two — Maintain the roster
 
-### Phase 3a — Add and edit Employees NEXT
+### Phase 3a — Add and edit Employees ✅ DONE (merged `2681497`, 2026-12-11)
 
 Covers US-6, US-7.
 
@@ -56,7 +56,13 @@ Covers US-6, US-7.
 
 Deliberately not built, and why: Set Head of Office from an Office (US-10), because Phase 3b owns it. Delete, because Phase 4 owns it, so checklist `ZZTEST` Employees stay on the phone until Phase 4's checklist deletes them first (owner decision 2026-12-10).
 
-### Phase 3b — Set the Head of Office LATER
+**Verified** 2026-12-11, with the full E2E run (schema change). Results: `docs/test-results/PHASE-3A-TEST-RESULTS.md`.
+
+Shipped as `src/db.ts` (`addEmployee`, `updateEmployee`, `listOffices`, `addOffice`), `src/employeeForm.ts` (`validateEmployee`, `toSeedEmployee`, `findDuplicate`, `officeKey`, `validateOffice`), `src/app/employee-form.tsx` (`EmployeeFormScreen`), `src/PickerModal.tsx` (`PickerModal`), `src/AddButton.tsx` (`AddButton`), `src/employees.tsx` (`RosterContext`, `useOfficeNames`, `useRefresh`), `src/app/_layout.tsx` (`Roster` refresh), `src/offices.ts` (`allOffices`, `officeName` and `officeSummaries` take names), `src/names.ts` (`cleanName`), `src/app/(tabs)/index.tsx` (`Search`, + and no-results button), `src/app/(tabs)/offices.tsx` (`Offices`, +), `src/app/employee/[id].tsx` (`EmployeeDetail`, Edit). Tables: `offices` (new), `employees` (now written).
+
+Conventions later phases inherit: every write calls `refresh()` after it succeeds, and a failed refresh never reports the write as failed; a write guards double taps with a ref and blocks back while it runs; Office full names come from `useOfficeNames()`, never `OFFICE_NAMES` directly; new Office keys pass `officeKey` and `validateOffice` (A–Z, 0–9, up to 10); tests answer native dialogs with `answer()` after they open; checklist test Employees are named `ZZTEST <story>`.
+
+### Phase 3b — Set the Head of Office NEXT
 
 Covers US-10.
 
