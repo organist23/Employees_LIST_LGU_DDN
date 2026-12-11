@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { ToastAndroid } from 'react-native';
-import { listEmployees, type Db } from '../src/db';
+import { deleteEmployee, listEmployees, type Db } from '../src/db';
 import { answer, dialog, freshDb, openApp, seedRow, spyNative } from './helpers/app';
 
 jest.mock('expo-sqlite', () => require('./helpers/native').sqliteMock());
@@ -120,4 +120,14 @@ test('a double tap on Delete deletes once without an error', async () => {
   expect(screen.queryByText("Couldn't delete. Try again.")).toBeNull();
   mockDb.runAsync = real;
   expect(await count()).toBe(4);
+});
+
+test('deleting an Employee who is already gone reloads the list instead of failing on every retry', async () => {
+  await openEmployee('BRAVO');
+  const bravo = (await listEmployees(mockDb)).find((e) => e.lastName === 'BRAVO')!;
+  await deleteEmployee(mockDb, bravo.id); // gone from the database, still on the screen's list
+  await fireEvent.press(screen.getByText('Delete'));
+  await answer('Delete');
+  expect(await screen.findByText('Employee not found')).toBeTruthy();
+  expect(toast).not.toHaveBeenCalled();
 });

@@ -46,6 +46,8 @@ export default function EmployeeDetail() {
     } catch {
       setFailed(true);
       busy.current = false;
+      // If they were already gone, the reload shows "Employee not found" instead of an endless retry.
+      await refresh().catch(() => {});
       return;
     }
     // Leave first, so this screen never shows "Employee not found" after the reload.
