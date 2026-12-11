@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { addEmployee, addOffice, listEmployees, listOffices, migrate, seedIfEmpty, updateEmployee } from '../src/db';
+import { addEmployee, addOffice, listEmployees, listOffices, migrate, seedIfEmpty, setHead, updateEmployee } from '../src/db';
 import type { SeedEmployee } from '../src/types';
 import { openTestDb } from './helpers/sqlite';
 
@@ -95,4 +95,29 @@ test('migrating again keeps added Offices', async () => {
   await addOffice(db, { abbr: 'NEWOFC', fullName: '' });
   await migrate(db);
   expect(await listOffices(db)).toHaveLength(1);
+});
+
+test('setting the Head of Office marks only the chosen Employee of that Office', async () => {
+  const db = await fresh();
+  await seedIfEmpty(db, [
+    emp('BRAVO', 'ALFA', { office: 'HRMO', isHead: true }),
+    emp('DELTA', 'ALFA', { office: 'HRMO', isHead: true }),
+    emp('GOLF', 'ALFA', { office: 'HRMO', status: 'Casual' }),
+    emp('CHARLIE', 'ALFA', { office: 'GSO', isHead: true }),
+  ]);
+  const golf = (await listEmployees(db)).find((e) => e.lastName === 'GOLF')!;
+  await setHead(db, 'HRMO', golf.id);
+  const list = await listEmployees(db);
+  expect(list).toHaveLength(4);
+  expect(list.filter((e) => e.office === 'HRMO' && e.isHead).map((e) => e.lastName)).toEqual(['GOLF']);
+  expect(list.find((e) => e.lastName === 'CHARLIE')!.isHead).toBe(true);
+  expect(list.find((e) => e.lastName === 'GOLF')!.status).toBe('Casual');
+});
+
+test('setting a Head of Office with an Employee from another Office changes nothing and fails', async () => {
+  const db = await fresh();
+  await seedIfEmpty(db, [emp('BRAVO', 'ALFA', { office: 'HRMO', isHead: true }), emp('CHARLIE', 'ALFA', { office: 'GSO' })]);
+  const charlie = (await listEmployees(db)).find((e) => e.lastName === 'CHARLIE')!;
+  await expect(setHead(db, 'HRMO', charlie.id)).rejects.toThrow();
+  expect((await listEmployees(db)).filter((e) => e.isHead).map((e) => e.lastName)).toEqual(['BRAVO']);
 });
