@@ -110,4 +110,4 @@ Covers US-11.
 
 **Done when:** US-11 passes on the owner's phone.
 
-Deliberately not built, and why: an import button in the app (not requested, the one-time conversion covers the move); added Offices with 0 Employees and added Office full names carry over (the export does not hold them, re-added by hand); Play Store release (personal use).
+Deliberately not built, and why: an import button in the app (not requested, the one-time conversion covers the move); carrying over added Offices (the export holds no Office full names, and an added Office with Employees cannot be re-added; the owner added none in Expo Go, 2026-12-11); Play Store release (personal use).
