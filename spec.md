@@ -191,16 +191,19 @@ Changed 2026-12-11: a failed delete shows an error, and deleting an Office's onl
 - [ ] A double tap on Delete deletes more than once or shows an error.
 
 ### US-9: Export the roster to Excel
+Changed 2026-12-11: the Head of Office column reads `Yes` or is empty, the button sits under the status counts, and a failure says "Couldn't export. Try again."
 **As** the owner, **I want** to export all Employees to an Excel file, **so that** I have a backup if the phone is lost or reset.
 
 **Accepts when:**
 - [ ] An "Export to Excel" action on the Dashboard creates an `.xlsx` file named `lgu-employees-YYYY-MM-DD.xlsx`, with one row per Employee and the columns Last Name, First Name, Middle Name, Suffix, Office, Employment Status, Head of Office.
 - [ ] The file opens the Android share sheet, so it can be saved to Files or Drive or sent.
 - [ ] Rows are sorted by Office, then last name. The row count equals the Dashboard total.
-- [ ] While exporting, the action shows a working state and can't be tapped again.
+- [ ] The Head of Office column reads `Yes` for a Head of Office and is empty for everyone else.
+- [ ] The "Export to Excel" button sits under the Employment Status counts. While exporting it reads "Exporting…" and can't be tapped again.
+- [ ] Closing the share sheet, saved or not, shows nothing more. The app can't tell whether the file was saved.
 
 **Rejects when:**
-- [ ] Export fails silently. A failure shows an error message.
+- [ ] Export fails silently. A failure shows "Couldn't export. Try again." under the button.
 
 ### US-10: Set the Head of Office
 **As** the owner, **I want** to choose who heads an Office from that Office's Employee list, **so that** every Office shows who is in charge.
