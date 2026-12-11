@@ -269,6 +269,22 @@ test('leaving the form unchanged does not ask', async () => {
   expect(alert).not.toHaveBeenCalled();
 });
 
+test('going back while saving does not offer Discard, and the save completes', async () => {
+  await openEdit();
+  await fireEvent.changeText(screen.getByLabelText('First name'), 'delta');
+  const real = mockDb.runAsync;
+  let finish!: () => void;
+  mockDb.runAsync = jest.fn((...args: any[]) => new Promise((r) => { finish = () => r((real as any).apply(mockDb, args)); })) as any;
+  const saving = fireEvent.press(screen.getByText('Save'));
+  await waitFor(() => expect(mockDb.runAsync).toHaveBeenCalled());
+  await act(async () => router.back());
+  expect(alert).not.toHaveBeenCalledWith('Discard changes?', undefined, expect.any(Array));
+  mockDb.runAsync = real;
+  await act(async () => finish());
+  await saving;
+  expect(await screen.findByText('BRAVO, DELTA')).toBeTruthy();
+});
+
 test('leaving after saving does not ask', async () => {
   await openEdit();
   await fireEvent.changeText(screen.getByLabelText('First name'), 'delta');
@@ -300,6 +316,18 @@ test('choosing the original Office again gives the Head of Office mark back', as
   expect(screen.queryByText('Head of Office removed: moved to another Office')).toBeNull();
 });
 
+test('a Head of Office switched back on elsewhere keeps the mark on returning to their Office', async () => {
+  await addEmployee(mockDb, seedRow('ECHO', 'MTO', { isHead: true }));
+  await openEdit('ECHO, ALFA');
+  await fireEvent.press(screen.getByLabelText('Office'));
+  await fireEvent.press(await screen.findByLabelText('Choose GSO'));
+  await fireEvent(screen.getByLabelText('Head of Office'), 'valueChange', true);
+  await fireEvent.press(screen.getByLabelText('Office'));
+  await fireEvent.press(await screen.findByLabelText('Choose MTO'));
+  expect(screen.getByLabelText('Head of Office').props.value).toBe(true);
+  expect(screen.queryByText('Head of Office removed: moved to another Office')).toBeNull();
+});
+
 test('a saved Employee is not reported as failed when reloading the roster fails', async () => {
   await openForm();
   await fillRequired();
@@ -324,6 +352,12 @@ test('a saved Office is chosen even when reloading the roster fails', async () =
   expect(screen.queryByText("Couldn't save. Try again.")).toBeNull();
   mockDb.getAllAsync = real;
   expect(await listOffices(mockDb)).toHaveLength(1);
+  // The reload failed, so the picker doesn't know NEWOFC yet: adding it again names the real problem.
+  await fireEvent.press(screen.getByLabelText('Office'));
+  await fireEvent.press(await screen.findByText('Add new Office'));
+  await fireEvent.changeText(screen.getByLabelText('New Office abbreviation'), 'newofc');
+  await fireEvent.press(screen.getByText('Add Office'));
+  expect(await screen.findByText('NEWOFC already exists')).toBeTruthy();
 });
 
 test('a double tap on Add Office saves the Office once without an error', async () => {

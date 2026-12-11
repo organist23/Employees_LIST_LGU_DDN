@@ -86,7 +86,8 @@ export default function EmployeeFormScreen() {
 
   const [discarded, setDiscarded] = useState<{ action: Parameters<typeof navigation.dispatch>[0] } | null>(null);
   usePreventRemove(dirty && !done && !discarded, ({ data }) =>
-    Alert.alert('Discard changes?', undefined, [
+    // Mid-save, stay put: a Discard could not stop the write.
+    busy.current ? undefined : Alert.alert('Discard changes?', undefined, [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Discard', style: 'destructive', onPress: () => setDiscarded({ action: data.action }) },
     ]),
@@ -100,14 +101,14 @@ export default function EmployeeFormScreen() {
   }, [discarded, navigation]);
 
   function chooseOffice(office: string) {
-    // A Head of Office moved to another Office is no longer its Head (spec US-7).
-    if (editing?.isHead && form.isHead && office !== form.office) {
-      set({ office, isHead: false });
-      setHeadNote(true);
-    } else if (headNote && office === editing?.office) {
-      // Back to the Office they head: undo the removal above.
+    // Back to the Office they head, still meant as Head: keep the mark.
+    if (editing?.isHead && office === editing.office && (headNote || form.isHead)) {
       set({ office, isHead: true });
       setHeadNote(false);
+    } else if (editing?.isHead && form.isHead && office !== form.office) {
+      // A Head of Office moved to another Office is no longer its Head (spec US-7).
+      set({ office, isHead: false });
+      setHeadNote(true);
     } else set({ office });
   }
 
@@ -146,9 +147,11 @@ export default function EmployeeFormScreen() {
     officeBusy.current = true;
     try {
       await addOffice(db, { abbr, fullName: newOffice.fullName.replace(/\s+/g, ' ').trim() });
-    } catch {
+    } catch (e) {
       officeBusy.current = false;
-      setNewOffice({ ...newOffice, error: "Couldn't save. Try again." });
+      // Saved earlier but not yet reloaded into the list: say so, a retry can't help.
+      const taken = /UNIQUE/.test(String(e));
+      setNewOffice({ ...newOffice, error: taken ? `${abbr} already exists` : "Couldn't save. Try again." });
       return;
     }
     await refresh().catch(() => {}); // same as save(): the Office exists, so don't report a failure
