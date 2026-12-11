@@ -51,7 +51,7 @@ After this checklist no `ZZTEST` Employee is left on the phone.
 `npx jest`, 2026-12-11, after all review fixes:
 
 ```
-Test Suites: 18 passed, 18 total
+Test Suites: 17 passed, 17 total
 Tests:       138 passed, 138 total
 ```
 
