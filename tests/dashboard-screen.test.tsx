@@ -1,4 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { shareAsync } from 'expo-sharing';
+import * as XLSX from 'xlsx';
 import Dashboard from '../src/app/(tabs)/dashboard';
 import { RosterContext } from '../src/employees';
 import { STATUSES } from '../src/types';
@@ -6,6 +8,32 @@ import { emp, renderApp, rosterValue } from './helpers/router';
 
 // These tests only read the roster from context. Delete is covered in delete.test.tsx.
 jest.mock('expo-sqlite', () => ({ useSQLiteContext: () => ({}) }));
+
+// Native boundary for export: the file written and the share sheet.
+const mockFiles: { name: string; uri: string; bytes?: Uint8Array }[] = [];
+jest.mock('expo-file-system', () => ({
+  Paths: { cache: 'cache' },
+  File: class {
+    name: string;
+    uri: string;
+    bytes?: Uint8Array;
+    constructor(_dir: unknown, name: string) {
+      this.name = name;
+      this.uri = `file:///cache/${name}`;
+      mockFiles.push(this);
+    }
+    create() {}
+    write(bytes: Uint8Array) {
+      this.bytes = bytes;
+    }
+  },
+}));
+jest.mock('expo-sharing', () => ({ shareAsync: jest.fn() }));
+const share = shareAsync as jest.Mock;
+beforeEach(() => {
+  mockFiles.length = 0;
+  share.mockReset().mockResolvedValue(undefined);
+});
 
 const roster = [
   emp(1, 'BRAVO', 'GSO', { status: 'Job Order' }),
@@ -59,4 +87,39 @@ test('counts follow the roster without a restart', async () => {
   await screen.rerender(ui([...roster, emp(6, 'GOLF', 'MO', { status: 'Job Order' })]));
   expect(screen.getByLabelText('6 Employees in total')).toBeTruthy();
   expect(screen.getByLabelText('Job Order, 3 Employees')).toBeTruthy();
+});
+
+test('Export to Excel writes the dated file with every Employee and opens the share sheet', async () => {
+  await renderApp(roster, '/dashboard');
+  const button = await screen.findByText('Export to Excel');
+  await act(() => fireEvent.press(button));
+  expect(share).toHaveBeenCalledTimes(1);
+  const [file] = mockFiles;
+  expect(file.name).toMatch(/^lgu-employees-\d{4}-\d{2}-\d{2}\.xlsx$/);
+  const book = XLSX.read(file.bytes!, { type: 'array' });
+  expect(XLSX.utils.sheet_to_json(book.Sheets.Employees, { header: 1 })).toHaveLength(6);
+  expect(share).toHaveBeenCalledWith(file.uri, expect.objectContaining({
+    mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  }));
+});
+
+test('a double tap exports once', async () => {
+  await renderApp(roster, '/dashboard');
+  const button = await screen.findByText('Export to Excel');
+  // Both taps land before the screen re-renders as disabled, which is what the guard is for.
+  await act(async () => {
+    await Promise.all([fireEvent.press(button), fireEvent.press(button)]);
+  });
+  expect(share).toHaveBeenCalledTimes(1);
+});
+
+test('a failed export says so', async () => {
+  share.mockRejectedValueOnce(new Error('no app'));
+  await renderApp(roster, '/dashboard');
+  const button = await screen.findByText('Export to Excel');
+  await act(() => fireEvent.press(button));
+  expect(await screen.findByText("Couldn't export. Try again.")).toBeTruthy();
+  await act(() => fireEvent.press(screen.getByText('Export to Excel')));
+  expect(share).toHaveBeenCalledTimes(2);
+  expect(screen.queryByText("Couldn't export. Try again.")).toBeNull();
 });

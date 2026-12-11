@@ -1,14 +1,34 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useMemo } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useEmployees } from '../../employees';
+import { shareRoster } from '../../exportRoster';
 import { employeeCount, statusCounts } from '../../status';
 import { color, font, space } from '../../theme';
 
 export default function Dashboard() {
   const employees = useEmployees();
   const counts = useMemo(() => statusCounts(employees), [employees]);
+  const [exporting, setExporting] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const busy = useRef(false); // blocks a second export before the first finishes
+
+  async function exportExcel() {
+    if (busy.current) return;
+    busy.current = true;
+    setExporting(true);
+    setFailed(false);
+    try {
+      // The same list the counts above come from, so the file's rows match the total.
+      await shareRoster(employees);
+    } catch {
+      setFailed(true);
+    }
+    setExporting(false);
+    busy.current = false;
+  }
+
   return (
     <FlatList
       style={styles.screen}
@@ -33,6 +53,25 @@ export default function Dashboard() {
         </Pressable>
       )}
       ItemSeparatorComponent={() => <View style={styles.separator} />}
+      ListFooterComponent={
+        <View style={styles.footer}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ disabled: exporting, busy: exporting }}
+            disabled={exporting}
+            onPress={exportExcel}
+            style={({ pressed }) => [styles.export, pressed && styles.rowPressed]}
+          >
+            {exporting ? (
+              <ActivityIndicator color={color.primary} />
+            ) : (
+              <Ionicons name="download-outline" size={20} color={color.primary} />
+            )}
+            <Text style={styles.exportText}>{exporting ? 'Exporting…' : 'Export to Excel'}</Text>
+          </Pressable>
+          {failed && <Text style={styles.error}>Couldn't export. Try again.</Text>}
+        </View>
+      }
     />
   );
 }
@@ -56,4 +95,11 @@ const styles = StyleSheet.create({
   count: { fontFamily: font.bold, fontSize: 16, color: color.foreground },
   zero: { color: color.mutedForeground },
   separator: { height: 1, backgroundColor: color.border },
+  footer: { padding: space.md, gap: space.sm },
+  export: {
+    minHeight: 48, flexDirection: 'row', gap: space.sm, alignItems: 'center', justifyContent: 'center',
+    borderWidth: 2, borderColor: color.primary, borderRadius: 8, backgroundColor: color.card,
+  },
+  exportText: { fontFamily: font.bold, fontSize: 16, color: color.primary },
+  error: { fontFamily: font.regular, fontSize: 14, color: color.destructive },
 });
