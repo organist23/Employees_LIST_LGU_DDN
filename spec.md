@@ -5,7 +5,7 @@ A personal offline Android app that holds the LGU's current roster of about 410 
 
 ## Assumptions
 - One user, the owner, on one Android phone. No login, no PIN, no network.
-- Expo React Native app. Data is stored in SQLite on the device. The app runs in Expo Go, so it uses only libraries Expo Go includes. No custom native modules.
+- Expo React Native app. Data is stored in SQLite on the device. The app is installed on the phone as an APK built with EAS, and developed in Expo Go, so it uses only libraries Expo Go includes. No custom native modules. (Changed 2026-12-11: was "runs in Expo Go".)
 - Seed sources, current rosters only:
   - `sample_data/JO  RECEIVING.xlsx` (Dec 16–31, 2026, 241 rows). Every row is Job Order.
   - `sample_data/PERMANENT AND CASUAL RECEIVING.xlsx`, sheet "RECEIVING COPY MAIN 2026" (Nov 2026, 171 rows). Employment Status comes from the row fill color: yellow `FFFFFF00` = Permanent, theme 4 tint 0.4 = Casual, green `FF92D050` = Co-terminous, theme 5 = Head of Office with status Needs Review. Any other color = Needs Review.
@@ -220,6 +220,19 @@ Changed 2026-12-11: the Head of Office column reads `Yes` or is empty, the butto
 - [ ] Cancel changes anything.
 - [ ] A double tap on Confirm saves more than once or shows an error.
 - [ ] An Employee from another Office can be chosen.
+
+### US-11: Install the app on the phone
+**As** the owner, **I want** the app installed as its own app with my current roster, **so that** I can use it without the PC.
+
+**Accepts when:**
+- [ ] The APK installs from the EAS download link and opens with the PC off and the phone in airplane mode.
+- [ ] On first launch the roster equals the Expo Go export it was built from: the Dashboard total equals the file's row count, and Heads of Office and Employment Statuses are kept.
+- [ ] A later build installs over it and keeps the data (same signing key, stored by EAS).
+
+**Rejects when:**
+- [ ] A real name is committed to the repo.
+- [ ] The APK opens with an empty roster.
+- [ ] The export file has a row with an unknown Employment Status or an empty last name: the conversion stops and names the row, and never skips it silently.
 
 ## Critical workflows
 - CW-1: Find an Employee: US-1 → US-2 → US-3

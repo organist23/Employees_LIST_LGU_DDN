@@ -99,3 +99,15 @@ Covers US-9.
 Shipped as `src/exportRoster.ts` (`exportRows`, `exportFileName`, `buildXlsx`, `shareRoster`), `src/app/(tabs)/dashboard.tsx` (`Dashboard`, Export to Excel). Dependencies: `xlsx` 0.20.3 (cdn.sheetjs.com tarball, hash-pinned), `expo-file-system`, `expo-sharing` (plugin in `app.json`).
 
 Conventions later phases inherit: SheetJS comes from the cdn.sheetjs.com tarball, never the npm registry's stale `xlsx`; tests mock `expo-file-system` and `expo-sharing` at the native boundary and read the written bytes back with `XLSX.read`.
+
+## Part three — Use the app without the PC
+
+### Phase 6 — Installed APK NEXT
+
+Covers US-11.
+
+- Convert an Expo Go export into the seed, and build an installable APK with EAS
+
+**Done when:** US-11 passes on the owner's phone.
+
+Deliberately not built, and why: an import button in the app (not requested, the one-time conversion covers the move); added Offices with 0 Employees and added Office full names carry over (the export does not hold them, re-added by hand); Play Store release (personal use).
