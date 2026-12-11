@@ -46,7 +46,10 @@ type Row = {
 };
 
 export async function listEmployees(db: Db): Promise<Employee[]> {
-  const rows = await db.getAllAsync<Row>('SELECT * FROM employees ORDER BY last_name, first_name, middle_name', []);
+  const rows = await db.getAllAsync<Row>('SELECT * FROM employees', []);
+  // Sorted here, not in SQL: SQLite's BINARY order puts Ñ after Z.
+  rows.sort((a, b) =>
+    a.last_name.localeCompare(b.last_name) || a.first_name.localeCompare(b.first_name) || a.middle_name.localeCompare(b.middle_name));
   return rows.map((r) => ({
     id: r.id,
     lastName: r.last_name,

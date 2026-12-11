@@ -139,3 +139,15 @@ test('deleting an Employee who is already gone changes nothing and fails', async
   await expect(deleteEmployee(db, alan.id)).rejects.toThrow();
   expect(await listEmployees(db)).toHaveLength(2);
 });
+
+test('the roster lists names with Ñ among the N names, then by first and middle name', async () => {
+  const db = await fresh();
+  await seedIfEmpty(db, [
+    emp('PEZ', 'ANA'), emp('PEÑA', 'BEN'), emp('PENA', 'ANA'),
+    emp('PEÑA', 'ANA', { middleName: 'REYES' }), emp('PEÑA', 'ANA', { middleName: 'CRUZ' }),
+  ]);
+  const list = await listEmployees(db);
+  expect(list.map((e) => `${e.lastName}, ${e.firstName} ${e.middleName}`.trim())).toEqual([
+    'PENA, ANA', 'PEÑA, ANA CRUZ', 'PEÑA, ANA REYES', 'PEÑA, BEN', 'PEZ, ANA',
+  ]);
+});
