@@ -1,9 +1,8 @@
 import { File, Paths } from 'expo-file-system';
 import { shareAsync } from 'expo-sharing';
 import * as XLSX from 'xlsx';
-import type { Employee } from './types';
+import { EXPORT_HEADER as HEADER, type Employee } from './types';
 
-const HEADER = ['Last Name', 'First Name', 'Middle Name', 'Suffix', 'Office', 'Employment Status', 'Head of Office'];
 
 // The roster is A–Z by name, and a stable sort on Office alone keeps that order inside each Office.
 export function exportRows(roster: Employee[]): string[][] {

@@ -38,7 +38,9 @@
     "test": "jest",
     "typecheck": "tsc --noEmit",
     "seed": "tsx scripts/seed/build.ts",
-    "prepare": "node scripts/seed/placeholder.mjs && husky"
+    "prepare": "node scripts/seed/placeholder.mjs && husky",
+    "seed:from-export": "tsx scripts/seed/fromExport.ts",
+    "build:apk": "node scripts/seed/check-seed.mjs && eas build -p android --profile preview"
   },
   "private": true,
   "jest": {
