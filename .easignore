@@ -1,6 +1,7 @@
 # Same as .gitignore, except assets/seed/employees.json: the APK needs the seed (real names go to EAS build servers, owner's decision 2026-12-11).
 sample_data/*
 !sample_data/.gitkeep
+assets/seed/from-export.json
 docs/seed-report.md
 
 # Expo
