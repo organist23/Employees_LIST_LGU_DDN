@@ -35,7 +35,7 @@ export function PickerModal({
             renderItem={({ item }) => (
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={`Choose ${item.value}`}
+                accessibilityLabel={`Choose ${item.label}`}
                 accessibilityState={{ selected: item.value === selected }}
                 onPress={() => onSelect(item.value)}
                 style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}

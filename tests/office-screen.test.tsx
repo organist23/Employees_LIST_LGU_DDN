@@ -1,6 +1,9 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 import { emp, renderApp } from './helpers/router';
 
+// These tests only read the roster from context. Writes are covered in set-head.test.tsx.
+jest.mock('expo-sqlite', () => ({ useSQLiteContext: () => ({}) }));
+
 const roster = [
   emp(1, 'BRAVO', 'HRMO', { isHead: true }),
   emp(2, 'CHARLIE', 'GSO'),
