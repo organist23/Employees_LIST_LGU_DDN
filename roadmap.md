@@ -88,8 +88,14 @@ Shipped as `src/db.ts` (`deleteEmployee`), `src/app/employee/[id].tsx` (`Employe
 
 Conventions later phases inherit: full-app tests use `tests/helpers/app.tsx` and the two `jest.mock` lines from `tests/helpers/native.ts`; screen tests that only read and reach a screen using `useSQLiteContext` stub it; a destructive action leaves the screen before the roster reloads; a failed write targeting an id reloads the roster, so a stale list corrects itself; no `ZZTEST` Employee is left on the phone after a checklist.
 
-### Phase 5 — Export to Excel NEXT
+### Phase 5 — Export to Excel ✅ DONE (merged `6f21543`, 2026-12-11)
 
 Covers US-9.
 
 - Export all Employees to `.xlsx` through the share sheet
+
+**Verified** 2026-12-11, with the full E2E run (end of Part two, new dependencies). Results: `docs/test-results/PHASE-5-TEST-RESULTS.md`.
+
+Shipped as `src/exportRoster.ts` (`exportRows`, `exportFileName`, `buildXlsx`, `shareRoster`), `src/app/(tabs)/dashboard.tsx` (`Dashboard`, Export to Excel). Dependencies: `xlsx` 0.20.3 (cdn.sheetjs.com tarball, hash-pinned), `expo-file-system`, `expo-sharing` (plugin in `app.json`).
+
+Conventions later phases inherit: SheetJS comes from the cdn.sheetjs.com tarball, never the npm registry's stale `xlsx`; tests mock `expo-file-system` and `expo-sharing` at the native boundary and read the written bytes back with `XLSX.read`.
