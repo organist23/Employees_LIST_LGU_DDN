@@ -1,4 +1,5 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { ToastAndroid } from 'react-native';
 import { listEmployees, type Db } from '../src/db';
 import { answer, dialog, freshDb, openApp, seedRow, spyNative } from './helpers/app';
@@ -37,8 +38,12 @@ test('Delete asks with the full name, and Delete removes the Employee everywhere
   await openEmployee('DELTA');
   await fireEvent.press(screen.getByText('Delete'));
   expect(question()).toBe('Delete DELTA, ALFA? This permanently removes them from the app.');
+  const back = jest.spyOn(router, 'back');
+  const read = jest.spyOn(mockDb, 'getAllAsync');
   await answer('Delete');
   await waitFor(() => expect(toast).toHaveBeenCalledWith('Employee deleted', ToastAndroid.SHORT));
+  // Leaves before the roster reloads, so the detail never shows "Employee not found".
+  expect(back.mock.invocationCallOrder[0]).toBeLessThan(read.mock.invocationCallOrder[0]);
   expect(await screen.findByText('No employee found for “DELTA”')).toBeTruthy();
   expect(screen.queryByText('Employment Status')).toBeNull();
   await fireEvent.press(screen.getByLabelText(/^Dashboard, tab/));
