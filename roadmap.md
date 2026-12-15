@@ -102,7 +102,7 @@ Conventions later phases inherit: SheetJS comes from the cdn.sheetjs.com tarball
 
 ## Part three — Use the app without the PC
 
-### Phase 6 — Installed APK NEXT
+### Phase 6 — Installed APK ✅ DONE (merged `78b2df8`, 2026-12-15)
 
 Covers US-11.
 
@@ -111,3 +111,9 @@ Covers US-11.
 **Done when:** US-11 passes on the owner's phone.
 
 Deliberately not built, and why: an import button in the app (not requested, the one-time conversion covers the move); carrying over added Offices (the export holds no Office full names, and an added Office with Employees cannot be re-added; the owner added none in Expo Go, 2026-12-11); Play Store release (personal use).
+
+**Verified** 2026-12-15, with the full E2E run in the APK (end of Part three, new runtime). Results: `docs/test-results/PHASE-6-TEST-RESULTS.md`.
+
+Shipped as `scripts/seed/parse.ts` (`parseExport`), `scripts/seed/fromExport.ts` (`npm run seed:from-export`), `scripts/seed/check-seed.mjs` (`npm run build:apk` gate), `src/types.ts` (`EXPORT_HEADER`), `eas.json` (preview APK profile), `.easignore`, `app.json` (`android.package`, EAS project id). Tables: none.
+
+Conventions later phases inherit: a release is `npm run seed:from-export <export>` then `npm run build:apk`, installed over the previous APK; `.easignore` mirrors `.gitignore` except the seed, so a new ignore line goes in both; Node scripts never import from `src/` modules that pull in Expo native packages; app code stays within what Expo Go includes, so Expo Go remains the dev driver.
