@@ -20,3 +20,6 @@ export type SeedEmployee = {
 };
 
 export type Employee = SeedEmployee & { id: number };
+
+// The columns of the Excel export (US-9), which the seed script also reads back (US-11).
+export const EXPORT_HEADER = ['Last Name', 'First Name', 'Middle Name', 'Suffix', 'Office', 'Employment Status', 'Head of Office'];

@@ -1,6 +1,7 @@
 sample_data/*
 !sample_data/.gitkeep
 assets/seed/employees.json
+assets/seed/from-export.json
 docs/seed-report.md
 
 # Expo

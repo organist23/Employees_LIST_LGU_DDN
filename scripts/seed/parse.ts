@@ -1,5 +1,5 @@
 import type { Cell, Row, Worksheet } from 'exceljs';
-import type { EmploymentStatus, SeedEmployee } from '../../src/types';
+import { EXPORT_HEADER as HEADER, STATUSES, type EmploymentStatus, type SeedEmployee } from '../../src/types';
 import { cleanName, mapOffice, splitSuffix } from './names';
 
 export type SeedProblem = { source: 'JO' | 'PC'; row: number; reason: string; cells: string[] };
@@ -89,4 +89,23 @@ export function parsePermCasual(ws: Worksheet): Parsed {
     middle: text(row.getCell(5)),
     ...statusFromFill(row.getCell(3)),
   }));
+}
+
+// An Expo Go export (US-9) back into the seed (US-11). Any bad row stops it: a skipped row would be a lost Employee.
+export function parseExport(rows: unknown[][]): SeedEmployee[] {
+  const cells = (r: unknown[]) => r.map((c) => String(c ?? '').trim());
+  if (cells(rows[0] ?? []).slice(0, HEADER.length).join('|') !== HEADER.join('|')) throw new Error('This file is not an Employees export');
+  const employees: SeedEmployee[] = [];
+  rows.slice(1).forEach((r, i) => {
+    const [lastName, firstName = '', middleName = '', suffix = '', office = '', status = '', head = ''] = cells(r);
+    if (!cells(r).some(Boolean)) return;
+    const row = i + 2;
+    if (!lastName) throw new Error(`row ${row}: empty last name`);
+    if (!office) throw new Error(`row ${row}: empty Office`);
+    if (!STATUSES.includes(status as EmploymentStatus)) throw new Error(`row ${row}: unknown Employment Status "${status}"`);
+    if (head !== 'Yes' && head !== '') throw new Error(`row ${row}: Head of Office must be Yes or empty, not "${head}"`);
+    employees.push({ lastName, firstName, middleName, suffix, office, status: status as EmploymentStatus, isHead: head === 'Yes' });
+  });
+  if (!employees.length) throw new Error('The export has no Employees');
+  return employees;
 }
