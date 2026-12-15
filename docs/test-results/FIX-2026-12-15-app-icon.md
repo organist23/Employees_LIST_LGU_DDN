@@ -11,3 +11,4 @@ Regression E2E: none, no code changed.
 - APK built with `npm run build:apk` by the owner (seed: 425 Employees, from a corrected 2026-12-15 export).
 
 Known limit: the logo source is 447 px, so the 1024 px icon is upscaled. The splash screen is unchanged.
+- Phone check: pass. The owner installed the APK and the HRMO icon shows (2026-12-15).
